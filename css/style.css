@@ -1,50 +1,66 @@
 @import url('https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&display=swap');
 
 :root {
-  --bg:#f5f4f0;
-  --card:#ffffff;
-  --sidebar:#1a1a2e;
-  --sidebar-text:#c8c8e0;
-  --sidebar-active:#f0a500;
-  --sidebar-active-bg:rgba(240,165,0,.13);
-  --text:#1a1a2e;
-  --muted:#8a8a9a;
-  --accent:#f0a500; 
-  --accent2:#e05c00;
-  --border:#e0ddd6;
-  --input-bg:#faf9f6;
-  --shadow:rgba(26,26,46,.08);
-  --danger:#e74c3c;
-  --success:#27ae60;
-  --info:#2980b9;
-  --warning:#f39c12;
-  --table-head:#f0ede6;
-  --table-row-alt:#faf9f5;
-  --modal-overlay:rgba(10,10,20,.5);
-  --tag-bg:#efe9d8;
+  --bg: #fafafa;
+  --card: #ffffff;
+
+  --sidebar: #ffffff;
+  --sidebar-text: #52525b;
+  --sidebar-active: #7c3aed;
+  --sidebar-active-bg: rgba(124, 58, 237, 0.10);
+
+  --text: #18181b;
+  --muted: #71717a;
+
+  --accent: #7c3aed;
+  --accent2: #06b6d4;
+
+  --border: #e4e4e7;
+  --input-bg: #f4f4f5;
+
+  --shadow: rgba(0, 0, 0, 0.05);
+
+  --danger: #ef4444;
+  --success: #22c55e;
+  --info: #3b82f6;
+  --warning: #f59e0b;
+
+  --table-head: #f4f4f5;
+  --table-row-alt: #fafafa;
+
+  --modal-overlay: rgba(9, 9, 11, 0.4);
+  --tag-bg: #f4f4f5;
 }
 [data-theme="dark"]{
-  --bg:#0f0f1a;
-  --card:#1a1a2e;
-  --sidebar:#0d0d1a;
-  --sidebar-text:#9898b8;
-  --sidebar-active:#f0a500;
-  --sidebar-active-bg:rgba(240,165,0,.15);
-  --text:#e8e8f0;
-  --muted:#6a6a8a;
-  --accent:#f0a500;
-  --accent2:#e05c00;
-  --border:#2a2a42;
-  --input-bg:#13132a;
-  --shadow:rgba(0,0,0,.4);
-  --danger:#e74c3c;
-  --success:#2ecc71;
-  --info:#3498db;
-  --warning:#f39c12;
-  --table-head:#13132a;
-  --table-row-alt:#161628;
-  --modal-overlay:rgba(0,0,0,.7);
-  --tag-bg:#252540;
+  --bg: #0b0b0f;
+  --card: #111217;
+
+  --sidebar: #0f0f14;
+  --sidebar-text: #a1a1aa;
+  --sidebar-active: #8b5cf6;
+  --sidebar-active-bg: rgba(139, 92, 246, 0.15);
+
+  --text: #e4e4e7;
+  --muted: #71717a;
+
+  --accent: #8b5cf6;
+  --accent2: #22d3ee;
+
+  --border: #1f1f23;
+  --input-bg: #0f0f14;
+
+  --shadow: rgba(0, 0, 0, 0.4);
+
+  --danger: #ef4444;
+  --success: #22c55e;
+  --info: #3b82f6;
+  --warning: #f59e0b;
+
+  --table-head: #111217;
+  --table-row-alt: #0f0f14;
+
+  --modal-overlay: rgba(0, 0, 0, 0.6);
+  --tag-bg: #1a1a22;
 }
 
 *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
