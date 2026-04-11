@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>SBL Gadgets – Restock</title>
+<title>Restock</title>
 <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="css/style.css"/>
 </head>
@@ -13,7 +13,7 @@
   <div id="sidebarContainer"></div>
   <main class="main-content">
     <div class="page-header">
-      <div><div class="page-title">Restock Dashboard</div><div class="page-subtitle">Items with less than 10 units in stock</div></div>
+      <div><div class="page-title">Restock Dashboard</div><div class="page-subtitle">Items with less than 10 units remaining.</div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         <select id="filterBranch" onchange="render()" style="padding:8px 12px;border:1.5px solid var(--border);border-radius:9px;background:var(--input-bg);color:var(--text);font-family:'Merriweather',serif;font-size:.82rem;">
           <option value="">All Branches</option><option>Cubao</option><option>Monumento</option><option>NS</option>
@@ -28,7 +28,7 @@
       <div class="stats-grid" id="restockStats"></div>
       <div class="table-card">
         <div class="table-card-header">
-          <div class="table-card-title">⚠️ Low Stock Items <span class="badge badge-warning" id="countBadge">—</span></div>
+          <div class="table-card-title">Low Stock Items <span class="badge badge-warning" id="countBadge">—</span></div>
         </div>
         <div class="table-wrap">
           <table>
