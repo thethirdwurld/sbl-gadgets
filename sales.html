@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SBL Gadgets – Sales</title>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+<script src="js/theme.js"></script>
+<div class="app-layout">
+  <div id="sidebarContainer"></div>
+  <main class="main-content">
+    <div class="page-header">
+      <div><div class="page-title">Sales Record</div><div class="page-subtitle">Track all sales and profit per transaction</div></div>
+      <button class="btn btn-primary" onclick="openAddSale()">＋ Add New Sale</button>
+    </div>
+    <div class="content-body">
+      <div class="search-row">
+        <div class="form-group"><label>Branch</label><select id="filterBranch" onchange="renderSales()"><option value="">All Branches</option><option>Cubao</option><option>Monumento</option><option>NS</option></select></div>
+        <div class="form-group"><label>Date From</label><input type="date" id="filterFrom" onchange="renderSales()"/></div>
+        <div class="form-group"><label>Date To</label><input type="date" id="filterTo" onchange="renderSales()"/></div>
+        <div style="display:flex;align-items:flex-end;padding-bottom:1px;gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="clearFilters()">Clear</button>
+          <button class="btn btn-outline btn-sm" onclick="renderSales()">↺</button>
+        </div>
+      </div>
+
+      <div class="stats-grid" id="salesStats"></div>
+
+      <div class="summary-calc-card">
+        <h3>📊 Summary Calculation</h3>
+        <div class="calc-row">
+          <div class="form-group" style="min-width:130px;"><label>Cash/Expenses From</label><input type="date" id="calcFrom" oninput="calcSummary()"/></div>
+          <div class="form-group" style="min-width:130px;"><label>Cash/Expenses To</label><input type="date" id="calcTo" oninput="calcSummary()"/></div>
+          <div style="display:flex;align-items:flex-end;padding-bottom:1px;"><button class="btn btn-outline btn-sm" onclick="calcSummary()">Calculate</button></div>
+        </div>
+        <div class="calc-result" id="calcResult">Set a date range to calculate summary.</div>
+        <div style="margin-top:14px;">
+          <div class="table-wrap">
+            <table><thead><tr><th>Branch</th><th>Cash (Sales)</th><th>Expenses</th><th>Remainder</th><th>On Hand</th></tr></thead>
+            <tbody id="summaryBody"></tbody>
+            <tfoot><tr id="summaryFoot"></tr></tfoot></table>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-card-header">
+          <div class="table-card-title">All Sales <span class="badge badge-neutral" id="saleCount">—</span></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Item Model</th><th>Branch</th><th>Qty</th><th>Capital/unit</th><th>Sale Price</th><th>Total</th><th>Profit</th><th></th></tr></thead>
+            <tbody id="salesTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ADD SALE MODAL -->
+<div class="modal-overlay" id="addSaleModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">💰 Add New Sale</div><button class="modal-close" onclick="closeModal('addSaleModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Date *</label><input type="date" id="s_date"/></div>
+        <div class="form-group"><label>Branch *</label><select id="s_branch" onchange="updateItemDropdown()"><option value="">Select Branch</option><option>Cubao</option><option>Monumento</option><option>NS</option></select></div>
+      </div>
+      <div class="form-group"><label>Item Model *</label><select id="s_item" onchange="autofillPrice()"><option value="">Select Branch first, then choose item</option></select></div>
+      <div class="form-row">
+        <div class="form-group"><label>Quantity Sold *</label><input type="number" id="s_qty" min="1" value="1" oninput="calcSaleTotal()"/></div>
+        <div class="form-group"><label>Price per Unit (₱) *</label><input type="number" id="s_price" min="0" step="0.01" placeholder="0.00" oninput="calcSaleTotal()"/></div>
+      </div>
+      <div class="calc-result" id="saleSummary">Fill in fields to see profit calculation.</div>
+      <div id="saleError" style="color:var(--danger);font-size:.8rem;display:none;margin-top:8px;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addSaleModal')">Cancel</button>
+      <button class="btn btn-success" id="saleBtn" onclick="submitSale()">Record Sale</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE SALE -->
+<div class="modal-overlay" id="deleteSaleModal">
+  <div class="modal" style="max-width:360px;">
+    <div class="modal-header"><div class="modal-title">🗑️ Delete Sale</div><button class="modal-close" onclick="closeModal('deleteSaleModal')">✕</button></div>
+    <div class="modal-body"><p style="font-size:.88rem;">Delete this sale record? Inventory quantity will be restored.</p><input type="hidden" id="deleteSaleId"/></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('deleteSaleModal')">Cancel</button>
+      <button class="btn btn-danger" id="delSaleBtn" onclick="confirmDeleteSale()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sidebar.js"></script>
+<script>
+  requireAuth(); applyTheme();
+  document.getElementById('sidebarContainer').innerHTML = buildSidebar('sales');
+  updateThemeBtn();
+
+  let invCache = [];
+  function openModal(id){ document.getElementById(id).classList.add('open'); }
+  function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+  async function openAddSale() {
+    document.getElementById('s_date').value = today();
+    document.getElementById('s_branch').value = '';
+    document.getElementById('s_item').innerHTML = '<option value="">Select Branch first, then choose item</option>';
+    document.getElementById('s_qty').value = 1;
+    document.getElementById('s_price').value = '';
+    document.getElementById('saleSummary').innerHTML = 'Fill in fields to see profit calculation.';
+    document.getElementById('saleError').style.display = 'none';
+    invCache = await getInventory();
+    openModal('addSaleModal');
+  }
+
+  function updateItemDropdown() {
+    const branch = document.getElementById('s_branch').value;
+    const filtered = invCache.filter(i => (!branch || i.branch === branch) && (i.quantity||0) > 0);
+    document.getElementById('s_item').innerHTML = '<option value="">-- Select Item --</option>' +
+      filtered.map(i=>`<option value="${i.id}" data-cap="${i.capital}" data-price="${i.price}">${i.item_name} (${i.capacity||'N/A'}, ${i.color||''}) — ${i.quantity} left</option>`).join('');
+    document.getElementById('s_price').value='';
+    document.getElementById('saleSummary').innerHTML='Select an item to see pricing.';
+  }
+
+  function autofillPrice() {
+    const opt = document.getElementById('s_item').selectedOptions[0];
+    if (!opt||!opt.value) return;
+    document.getElementById('s_price').value = opt.dataset.price||'';
+    calcSaleTotal();
+  }
+
+  function calcSaleTotal() {
+    const opt = document.getElementById('s_item').selectedOptions[0];
+    const qty = parseInt(document.getElementById('s_qty').value)||0;
+    const price = parseFloat(document.getElementById('s_price').value)||0;
+    const capital = opt ? parseFloat(opt.dataset.cap||0) : 0;
+    const totalSale = qty*price, totalCap = qty*capital, profit = totalSale-totalCap;
+    document.getElementById('saleSummary').innerHTML = `<b>Total Sale:</b> ${peso(totalSale)} &nbsp;|&nbsp; <b>Capital:</b> ${peso(totalCap)} &nbsp;|&nbsp; <b>Profit:</b> <b style="color:${profit>=0?'var(--success)':'var(--danger)'}">${peso(profit)}</b>`;
+  }
+
+  async function submitSale() {
+    const date=document.getElementById('s_date').value;
+    const branch=document.getElementById('s_branch').value;
+    const itemSel=document.getElementById('s_item');
+    const itemId=itemSel.value;
+    const qty=parseInt(document.getElementById('s_qty').value)||0;
+    const price=parseFloat(document.getElementById('s_price').value)||0;
+    const err=document.getElementById('saleError');
+    if (!date||!branch||!itemId||qty<1) { err.textContent='Please fill all required fields.'; err.style.display='block'; return; }
+    const item = invCache.find(i=>i.id===itemId);
+    if (!item) { err.textContent='Item not found.'; err.style.display='block'; return; }
+    if (qty > (item.quantity||0)) { err.textContent=`Not enough stock. Only ${item.quantity} unit(s) available.`; err.style.display='block'; return; }
+    const totalPrice=qty*price, profit=totalPrice-(qty*(parseFloat(item.capital)||0));
+    const btn=document.getElementById('saleBtn');
+    btn.textContent='Saving...'; btn.disabled=true;
+    try {
+      await addSale({ date, branch, itemId, itemName:item.item_name, itemCapacity:item.capacity, quantitySold:qty, pricePerUnit:price, totalPrice, capitalPerUnit:item.capital, profit });
+      closeModal('addSaleModal'); renderSales(); calcSummary();
+    } catch(e) { err.textContent='Error: '+e.message; err.style.display='block'; }
+    finally { btn.textContent='Record Sale'; btn.disabled=false; }
+  }
+
+  async function confirmDeleteSale() {
+    const btn=document.getElementById('delSaleBtn');
+    btn.textContent='Deleting...'; btn.disabled=true;
+    try { await deleteSale(document.getElementById('deleteSaleId').value); closeModal('deleteSaleModal'); renderSales(); calcSummary(); }
+    catch(e) { alert('Error: '+e.message); }
+    finally { btn.textContent='Delete'; btn.disabled=false; }
+  }
+
+  function clearFilters() {
+    document.getElementById('filterBranch').value='';
+    document.getElementById('filterFrom').value='';
+    document.getElementById('filterTo').value='';
+    renderSales();
+  }
+
+  async function renderSales() {
+    showLoading('salesTable', 9);
+    try {
+      const branch=document.getElementById('filterBranch').value;
+      const from=document.getElementById('filterFrom').value;
+      const to=document.getElementById('filterTo').value;
+      const sales = await getSales({branch,from,to});
+
+      const totalRevenue=sales.reduce((s,x)=>s+(parseFloat(x.total_price)||0),0);
+      const totalProfit=sales.reduce((s,x)=>s+(parseFloat(x.profit)||0),0);
+      const totalQty=sales.reduce((s,x)=>s+(parseInt(x.quantity_sold)||0),0);
+      document.getElementById('salesStats').innerHTML = `
+        <div class="stat-card success"><div class="stat-label">Total Revenue</div><div class="stat-value" style="font-size:1.3rem;">${peso(totalRevenue)}</div><div class="stat-sub">Filtered period</div><div class="stat-icon">💵</div></div>
+        <div class="stat-card info"><div class="stat-label">Total Profit</div><div class="stat-value" style="font-size:1.3rem;">${peso(totalProfit)}</div><div class="stat-sub">After capital</div><div class="stat-icon">📈</div></div>
+        <div class="stat-card"><div class="stat-label">Units Sold</div><div class="stat-value">${totalQty}</div><div class="stat-sub">Filtered period</div><div class="stat-icon">📦</div></div>
+        <div class="stat-card"><div class="stat-label">Transactions</div><div class="stat-value">${sales.length}</div><div class="stat-sub">Sale records</div><div class="stat-icon">🧾</div></div>
+      `;
+      document.getElementById('saleCount').textContent = sales.length;
+      if (!sales.length) { document.getElementById('salesTable').innerHTML=`<tr><td colspan="9"><div class="empty-state"><div class="emoji"></div><p>No sales yet.</p></div></td></tr>`; return; }
+      document.getElementById('salesTable').innerHTML = sales.map(s => {
+        const profit=parseFloat(s.profit)||0;
+        return `<tr>
+          <td>${formatDate(s.date)}</td>
+          <td><b>${s.item_name}</b><br><span style="font-size:.72rem;color:var(--muted)">${s.item_capacity||''}</span></td>
+          <td>${s.branch}</td>
+          <td>${s.quantity_sold}</td>
+          <td>${peso(s.capital_per_unit)}</td>
+          <td>${peso(s.price_per_unit)}</td>
+          <td><b>${peso(s.total_price)}</b></td>
+          <td><span style="color:${profit>=0?'var(--success)':'var(--danger)'}"><b>${peso(profit)}</b></span></td>
+          <td><button class="btn btn-danger btn-icon btn-sm" onclick="document.getElementById('deleteSaleId').value='${s.id}';openModal('deleteSaleModal')">🗑️</button></td>
+        </tr>`;
+      }).join('');
+    } catch(e) { showError('salesTable', 9, 'Failed to load sales: '+e.message); }
+  }
+
+  async function calcSummary() {
+    const from=document.getElementById('calcFrom').value;
+    const to=document.getElementById('calcTo').value;
+    try {
+      const summary = await getBranchSummary(from,to);
+      const totCash=summary.reduce((s,b)=>s+b.cash,0);
+      const totExp=summary.reduce((s,b)=>s+b.expenses,0);
+      const totRem=summary.reduce((s,b)=>s+b.remainder,0);
+      const totOH=summary.reduce((s,b)=>s+b.onHandCash,0);
+      document.getElementById('calcResult').innerHTML = `<b>Total Cash:</b> ${peso(totCash)} &nbsp;|&nbsp; <b>Total Expenses:</b> ${peso(totExp)} &nbsp;|&nbsp; <b>Remainder:</b> <b style="color:${totRem>=0?'var(--success)':'var(--danger)'}">${peso(totRem)}</b> &nbsp;|&nbsp; <b>On Hand:</b> ${peso(totOH)}`;
+      document.getElementById('summaryBody').innerHTML = summary.map(b=>`<tr><td><b>${b.branch}</b></td><td>${peso(b.cash)}</td><td>${peso(b.expenses)}</td><td style="color:${b.remainder>=0?'var(--success)':'var(--danger)'}">${peso(b.remainder)}</td><td>${peso(b.onHandCash)}</td></tr>`).join('');
+      document.getElementById('summaryFoot').innerHTML = `<td>Grand Total</td><td>${peso(totCash)}</td><td>${peso(totExp)}</td><td>${peso(totRem)}</td><td>${peso(totOH)}</td>`;
+    } catch(e) { document.getElementById('calcResult').innerHTML=`<span style="color:var(--danger)">Error: ${e.message}</span>`; }
+  }
+
+  document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+  renderSales(); calcSummary();
+</script>
+</body>
+</html>

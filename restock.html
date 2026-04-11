@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SBL Gadgets – Restock</title>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+<script src="js/theme.js"></script>
+<div class="app-layout">
+  <div id="sidebarContainer"></div>
+  <main class="main-content">
+    <div class="page-header">
+      <div><div class="page-title">Restock Dashboard</div><div class="page-subtitle">Items with less than 10 units in stock</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <select id="filterBranch" onchange="render()" style="padding:8px 12px;border:1.5px solid var(--border);border-radius:9px;background:var(--input-bg);color:var(--text);font-family:'Merriweather',serif;font-size:.82rem;">
+          <option value="">All Branches</option><option>Cubao</option><option>Monumento</option><option>NS</option>
+        </select>
+        <select id="filterType" onchange="render()" style="padding:8px 12px;border:1.5px solid var(--border);border-radius:9px;background:var(--input-bg);color:var(--text);font-family:'Merriweather',serif;font-size:.82rem;">
+          <option value="">All Types</option><option>Android</option><option>iPad</option><option>iPhone</option><option>Laptop</option>
+        </select>
+        <button class="btn btn-outline btn-sm" onclick="render()">↺ Refresh</button>
+      </div>
+    </div>
+    <div class="content-body">
+      <div class="stats-grid" id="restockStats"></div>
+      <div class="table-card">
+        <div class="table-card-header">
+          <div class="table-card-title">⚠️ Low Stock Items <span class="badge badge-warning" id="countBadge">—</span></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Type</th><th>Item Model</th><th>Capacity</th><th>Color</th><th>Branch</th><th>Stock Left</th><th>Capital</th><th>Price</th></tr></thead>
+            <tbody id="restockTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="js/auth.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sidebar.js"></script>
+<script>
+  requireAuth(); applyTheme();
+  document.getElementById('sidebarContainer').innerHTML = buildSidebar('restock');
+  updateThemeBtn();
+
+  async function render() {
+    showLoading('restockTable', 8);
+    try {
+      const inv = await getInventory();
+      const branch = document.getElementById('filterBranch').value;
+      const type = document.getElementById('filterType').value;
+      const low = inv.filter(i => {
+        const q = i.quantity || 0;
+        if (q >= 10) return false;
+        if (branch && i.branch !== branch) return false;
+        if (type && i.type !== type) return false;
+        return true;
+      }).sort((a,b) => (a.quantity||0) - (b.quantity||0));
+
+      const outOfStock = low.filter(i => (i.quantity||0) === 0);
+      const critical = low.filter(i => { const q=i.quantity||0; return q>0&&q<=3; });
+      const warning = low.filter(i => { const q=i.quantity||0; return q>3&&q<10; });
+
+      document.getElementById('restockStats').innerHTML = `
+        <div class="stat-card danger"><div class="stat-label">Out of Stock</div><div class="stat-value">${outOfStock.length}</div><div class="stat-sub">0 units</div><div class="stat-icon">🚫</div></div>
+        <div class="stat-card danger"><div class="stat-label">Critical (1–3)</div><div class="stat-value">${critical.length}</div><div class="stat-sub">Restock ASAP</div><div class="stat-icon">🔴</div></div>
+        <div class="stat-card"><div class="stat-label">Low (4–9)</div><div class="stat-value">${warning.length}</div><div class="stat-sub">Plan restock</div><div class="stat-icon">🟡</div></div>
+        <div class="stat-card info"><div class="stat-label">Total Flagged</div><div class="stat-value">${low.length}</div><div class="stat-sub">Items to restock</div><div class="stat-icon">📋</div></div>
+      `;
+
+      document.getElementById('countBadge').textContent = low.length;
+      if (!low.length) {
+        document.getElementById('restockTable').innerHTML=`<tr><td colspan="8"><div class="empty-state"><div class="emoji"></div><p>All items are well-stocked!</p></div></td></tr>`; return;
+      }
+      document.getElementById('restockTable').innerHTML = low.map(i => {
+        const q=i.quantity||0;
+        const badge=q===0?'badge-danger':q<=3?'badge-danger':'badge-warning';
+        return `<tr>
+          <td><span class="badge badge-neutral">${i.type||'—'}</span></td>
+          <td><b>${i.item_name}</b></td>
+          <td>${i.capacity||'—'}</td>
+          <td>${i.color||'—'}</td>
+          <td>${i.branch}</td>
+          <td><span class="badge ${badge}">${q===0?'OUT OF STOCK':q+' left'}</span></td>
+          <td>${peso(i.capital)}</td>
+          <td>${peso(i.price)}</td>
+        </tr>`;
+      }).join('');
+    } catch(e) { showError('restockTable', 8, 'Failed to load: ' + e.message); }
+  }
+  render();
+</script>
+</body>
+</html>

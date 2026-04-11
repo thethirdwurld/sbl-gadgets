@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SBL Gadgets – Expenses</title>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+<script src="js/theme.js"></script>
+<div class="app-layout">
+  <div id="sidebarContainer"></div>
+  <main class="main-content">
+    <div class="page-header">
+      <div><div class="page-title">Expenses</div><div class="page-subtitle">Log and track branch expenses.</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-danger btn-sm" onclick="openClearModal()">Clear Expenses</button>
+        <button class="btn btn-primary" onclick="openAddExpense()">＋ Log Expense</button>
+      </div>
+    </div>
+    <div class="content-body">
+      <div class="search-row">
+        <div class="form-group"><label>Branch</label><select id="filterBranch" onchange="renderExpenses()"><option value="">All Branches</option><option>Cubao</option><option>Monumento</option><option>NS</option></select></div>
+        <div class="form-group"><label>Date From</label><input type="date" id="filterFrom" onchange="renderExpenses()"/></div>
+        <div class="form-group"><label>Date To</label><input type="date" id="filterTo" onchange="renderExpenses()"/></div>
+        <div style="display:flex;align-items:flex-end;padding-bottom:1px;gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="clearFilters()">Clear Filters</button>
+          <button class="btn btn-outline btn-sm" onclick="renderExpenses()">↺</button>
+        </div>
+      </div>
+      <div class="stats-grid" id="expenseStats"></div>
+      <div class="table-card">
+        <div class="table-card-header"><div class="table-card-title">Expense Log <span class="badge badge-neutral" id="expCount">—</span></div></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Date</th><th>Branch</th><th>Description</th><th>Amount</th><th></th></tr></thead>
+          <tbody id="expenseTable"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="modal-overlay" id="addExpModal">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-header"><div class="modal-title">🧾 Log Expense</div><button class="modal-close" onclick="closeModal('addExpModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Date *</label><input type="date" id="e_date"/></div>
+        <div class="form-group"><label>Branch *</label><select id="e_branch"><option value="">Select Branch</option><option>Cubao</option><option>Monumento</option><option>NS</option></select></div>
+      </div>
+      <div class="form-group"><label>Description *</label><input type="text" id="e_desc" placeholder=""/></div>
+      <div class="form-group"><label>Amount (₱) *</label><input type="number" id="e_amount" min="0" step="0.01" placeholder="0.00"/></div>
+      <div id="expError" style="color:var(--danger);font-size:.8rem;display:none;margin-top:4px;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addExpModal')">Cancel</button>
+      <button class="btn btn-primary" id="expBtn" onclick="submitExpense()">Save Expense</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="deleteExpModal">
+  <div class="modal" style="max-width:360px;">
+    <div class="modal-header"><div class="modal-title">🗑️ Delete Expense</div><button class="modal-close" onclick="closeModal('deleteExpModal')">✕</button></div>
+    <div class="modal-body"><p style="font-size:.88rem;">Delete this expense record?</p><input type="hidden" id="deleteExpId"/></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('deleteExpModal')">Cancel</button>
+      <button class="btn btn-danger" id="delExpBtn" onclick="confirmDeleteExp()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="clearExpModal">
+  <div class="modal" style="max-width:360px;">
+    <div class="modal-header"><div class="modal-title">Clear All Expenses</div><button class="modal-close" onclick="closeModal('clearExpModal')">✕</button></div>
+    <div class="modal-body"><p style="font-size:.88rem;color:var(--danger);">This will permanently delete <b>all</b> expense records. Are you sure?</p></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('clearExpModal')">Cancel</button>
+      <button class="btn btn-danger" id="clearBtn" onclick="confirmClear()">Clear All</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sidebar.js"></script>
+<script>
+  requireAuth(); applyTheme();
+  document.getElementById('sidebarContainer').innerHTML = buildSidebar('expenses');
+  updateThemeBtn();
+
+  function openModal(id){ document.getElementById(id).classList.add('open'); }
+  function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+  function openAddExpense() {
+    document.getElementById('e_date').value=today();
+    document.getElementById('e_branch').value='';
+    document.getElementById('e_desc').value='';
+    document.getElementById('e_amount').value='';
+    document.getElementById('expError').style.display='none';
+    openModal('addExpModal');
+  }
+
+  async function submitExpense() {
+    const date=document.getElementById('e_date').value;
+    const branch=document.getElementById('e_branch').value;
+    const description=document.getElementById('e_desc').value.trim();
+    const amount=parseFloat(document.getElementById('e_amount').value)||0;
+    const err=document.getElementById('expError');
+    if (!date||!branch||!description||amount<=0) { err.textContent='Please fill all fields with valid values.'; err.style.display='block'; return; }
+    const btn=document.getElementById('expBtn');
+    btn.textContent='Saving...'; btn.disabled=true;
+    try { await addExpense({date,branch,description,amount}); closeModal('addExpModal'); renderExpenses(); }
+    catch(e) { err.textContent='Error: '+e.message; err.style.display='block'; }
+    finally { btn.textContent='Save Expense'; btn.disabled=false; }
+  }
+
+  async function confirmDeleteExp() {
+    const btn=document.getElementById('delExpBtn');
+    btn.textContent='Deleting...'; btn.disabled=true;
+    try { await deleteExpense(document.getElementById('deleteExpId').value); closeModal('deleteExpModal'); renderExpenses(); }
+    catch(e) { alert('Error: '+e.message); }
+    finally { btn.textContent='Delete'; btn.disabled=false; }
+  }
+
+  function openClearModal() { openModal('clearExpModal'); }
+  async function confirmClear() {
+    const btn=document.getElementById('clearBtn');
+    btn.textContent='Clearing...'; btn.disabled=true;
+    try { await clearAllExpenses(); closeModal('clearExpModal'); renderExpenses(); }
+    catch(e) { alert('Error: '+e.message); }
+    finally { btn.textContent='Clear All'; btn.disabled=false; }
+  }
+
+  function clearFilters() {
+    document.getElementById('filterBranch').value='';
+    document.getElementById('filterFrom').value='';
+    document.getElementById('filterTo').value='';
+    renderExpenses();
+  }
+
+  async function renderExpenses() {
+    showLoading('expenseTable', 5);
+    try {
+      const branch=document.getElementById('filterBranch').value;
+      const from=document.getElementById('filterFrom').value;
+      const to=document.getElementById('filterTo').value;
+      const exps = await getExpenses({branch,from,to});
+      const totalExp=exps.reduce((s,e)=>s+(parseFloat(e.amount)||0),0);
+      const byBranch=BRANCHES.map(b=>({ branch:b, total:exps.filter(e=>e.branch===b).reduce((s,e)=>s+(parseFloat(e.amount)||0),0) }));
+      document.getElementById('expenseStats').innerHTML = `
+        <div class="stat-card danger"><div class="stat-label">Total Expenses</div><div class="stat-value" style="font-size:1.3rem;">${peso(totalExp)}</div><div class="stat-sub">Filtered period</div><div class="stat-icon">🧾</div></div>
+        ${byBranch.map(b=>`<div class="stat-card"><div class="stat-label">${b.branch}</div><div class="stat-value" style="font-size:1.2rem;">${peso(b.total)}</div><div class="stat-sub">Branch expenses</div><div class="stat-icon">🏪</div></div>`).join('')}
+      `;
+      document.getElementById('expCount').textContent=exps.length;
+      if (!exps.length) { document.getElementById('expenseTable').innerHTML=`<tr><td colspan="5"><div class="empty-state"><div class="emoji"></div><p>No expenses logged.</p></div></td></tr>`; return; }
+      document.getElementById('expenseTable').innerHTML = exps.map(e=>`
+        <tr>
+          <td>${formatDate(e.date)}</td>
+          <td>${e.branch}</td>
+          <td>${e.description}</td>
+          <td><b style="color:var(--danger)">${peso(e.amount)}</b></td>
+          <td><button class="btn btn-danger btn-icon btn-sm" onclick="document.getElementById('deleteExpId').value='${e.id}';openModal('deleteExpModal')">🗑️</button></td>
+        </tr>`).join('');
+    } catch(e) { showError('expenseTable', 5, 'Failed to load expenses: '+e.message); }
+  }
+
+  document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+  renderExpenses();
+</script>
+</body>
+</html>

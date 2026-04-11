@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SBL Gadgets – Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css"/>
+<style>
+  body { display:flex; align-items:center; justify-content:center; min-height:100vh; background:var(--bg); }
+  .login-card {
+    background:var(--card);
+    border:1.5px solid var(--border);
+    border-radius:18px;
+    padding:48px 40px 40px;
+    width:100%;
+    max-width:400px;
+    box-shadow:0 8px 40px var(--shadow);
+    position:relative;
+  }
+  .login-logo { text-align:center; margin-bottom:28px; }
+  .login-logo img { width:64px; height:64px; object-fit:contain; }
+  .login-logo h1 { font-size:1.7rem; font-weight:900; color:var(--accent); margin:8px 0 2px; letter-spacing:-.5px; }
+  .login-logo p { font-size:.82rem; color:var(--muted); font-style:italic; }
+  .form-group { margin-bottom:18px; }
+  .form-group label { display:block; font-size:.8rem; font-weight:700; color:var(--text); margin-bottom:6px; letter-spacing:.5px; text-transform:uppercase; }
+  .form-group input { width:100%; padding:12px 14px; border:1.5px solid var(--border); border-radius:10px; background:var(--input-bg); color:var(--text); font-family:'Merriweather',serif; font-size:.9rem; transition:border .2s; box-sizing:border-box; }
+  .form-group input:focus { outline:none; border-color:var(--accent); }
+  .btn-login { width:100%; padding:13px; background:var(--accent); color:#fff; border:none; border-radius:10px; font-family:'Merriweather',serif; font-size:1rem; font-weight:700; cursor:pointer; transition:opacity .2s, transform .1s; letter-spacing:.3px; }
+  .btn-login:hover { opacity:.9; transform:translateY(-1px); }
+  .login-error { color:#e74c3c; font-size:.82rem; text-align:center; margin-top:10px; display:none; }
+  .theme-toggle-login { position:absolute; top:16px; right:16px; background:none; border:1.5px solid var(--border); border-radius:50px; padding:5px 12px; cursor:pointer; font-size:.85rem; color:var(--text); transition:.2s; }
+</style>
+</head>
+<body>
+<div class="login-card">
+  <button class="theme-toggle-login" id="themeBtn" onclick="toggleTheme()">🌙</button>
+  <div class="login-logo">
+    <img src="" alt="SBL Logo" id="sblLogo" onerror="this.style.display='none'"/>
+    <h1>SBL Gadgets</h1>
+  </div>
+  <div class="form-group">
+    <label>Username</label>
+    <input type="text" id="username" placeholder="Enter username" autocomplete="username"/>
+  </div>
+  <div class="form-group">
+    <label>Password</label>
+    <input type="password" id="password" placeholder="Enter password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"/>
+  </div>
+  <button class="btn-login" onclick="doLogin()">Sign In</button>
+  <div class="login-error" id="loginError">Invalid username or password.</div>
+</div>
+<script src="js/auth.js"></script>
+<script src="js/theme.js"></script>
+<script>
+  applyTheme();
+  updateThemeBtn();
+  function doLogin(){
+    const u=document.getElementById('username').value.trim();
+    const p=document.getElementById('password').value;
+    if(login(u,p)){ window.location.href='dashboard.html'; }
+    else { document.getElementById('loginError').style.display='block'; }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SBL Gadgets – Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+<script src="js/theme.js"></script>
+<div class="app-layout">
+  <div id="sidebarContainer"></div>
+  <main class="main-content">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Dashboard</div>
+        <div class="page-subtitle">Overview of all branches</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div style="font-size:.78rem;color:var(--muted);font-style:italic;" id="dateDisplay"></div>
+        <button class="btn btn-outline btn-sm" onclick="loadAll()">↺ Refresh</button>
+      </div>
+    </div>
+    <div class="content-body">
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card"><div class="stat-label">Loading...</div><div class="stat-value">—</div></div>
+        <div class="stat-card"><div class="stat-label">Loading...</div><div class="stat-value">—</div></div>
+        <div class="stat-card"><div class="stat-label">Loading...</div><div class="stat-value">—</div></div>
+        <div class="stat-card"><div class="stat-label">Loading...</div><div class="stat-value">—</div></div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-card-header">
+          <div class="table-card-title">⚠️ Low Stock Items</div>
+          <span class="badge badge-warning" id="lowStockCount">—</span>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Type</th><th>Item Model</th><th>Capacity</th><th>Branch</th><th>Stock Left</th></tr></thead>
+          <tbody id="lowStockTable"><tr><td colspan="5" style="text-align:center;padding:20px;color:var(--muted);font-style:italic;">⏳ Loading...</td></tr></tbody></table>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-card-header">
+          <div class="table-card-title">🚫 Out of Stock Items</div>
+          <span class="badge badge-danger" id="outStockCount">—</span>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Type</th><th>Item Model</th><th>Capacity</th><th>Branch</th></tr></thead>
+          <tbody id="outStockTable"><tr><td colspan="4" style="text-align:center;padding:20px;color:var(--muted);font-style:italic;">⏳ Loading...</td></tr></tbody></table>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-card-header">
+          <div class="table-card-title">🏪 Branch Overview</div>
+          <a href="summary.html" class="btn btn-outline btn-sm">Full Summary →</a>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Branch</th><th>Cash (Sales)</th><th>Expenses</th><th>Remainder</th><th>On Hand Units</th></tr></thead>
+          <tbody id="branchOverviewTable"><tr><td colspan="5" style="text-align:center;padding:20px;color:var(--muted);font-style:italic;">⏳ Loading...</td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="js/auth.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sidebar.js"></script>
+<script>
+  requireAuth();
+  applyTheme();
+  document.getElementById('sidebarContainer').innerHTML = buildSidebar('dashboard');
+  updateThemeBtn();
+  document.getElementById('dateDisplay').textContent = new Date().toLocaleDateString('en-PH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  async function loadAll() {
+    try {
+      const [stats, summary] = await Promise.all([getDashboardStats(), getBranchSummary()]);
+
+      document.getElementById('statsGrid').innerHTML = `
+        <div class="stat-card success"><div class="stat-label">Available Units</div><div class="stat-value">${stats.totalUnits}</div><div class="stat-sub">Across all branches</div><div class="stat-icon">📦</div></div>
+        <div class="stat-card danger"><div class="stat-label">Low Stock Items</div><div class="stat-value">${stats.lowStock.length}</div><div class="stat-sub">Below 10 units</div><div class="stat-icon">⚠️</div></div>
+        <div class="stat-card"><div class="stat-label">Out of Stock</div><div class="stat-value">${stats.outOfStock.length}</div><div class="stat-sub">Zero units left</div><div class="stat-icon">🚫</div></div>
+        <div class="stat-card info"><div class="stat-label">Total SKUs</div><div class="stat-value">${stats.totalItems}</div><div class="stat-sub">Item variants</div><div class="stat-icon">🗂️</div></div>
+      `;
+
+      document.getElementById('lowStockCount').textContent = stats.lowStock.length + ' items';
+      document.getElementById('lowStockTable').innerHTML = stats.lowStock.length
+        ? stats.lowStock.map(i => `<tr><td><span class="badge badge-neutral">${i.type}</span></td><td><b>${i.item_name}</b></td><td>${i.capacity||'N/A'}</td><td>${i.branch}</td><td><span class="badge badge-warning">${i.quantity} left</span></td></tr>`).join('')
+        : `<tr><td colspan="5"><div class="empty-state"><div class="emoji"></div><p>No low-stock items!</p></div></td></tr>`;
+
+      document.getElementById('outStockCount').textContent = stats.outOfStock.length + ' items';
+      document.getElementById('outStockTable').innerHTML = stats.outOfStock.length
+        ? stats.outOfStock.map(i => `<tr><td><span class="badge badge-neutral">${i.type}</span></td><td><b>${i.item_name}</b></td><td>${i.capacity||'N/A'}</td><td>${i.branch}</td></tr>`).join('')
+        : `<tr><td colspan="4"><div class="empty-state"><div class="emoji"></div><p>No out-of-stock items!</p></div></td></tr>`;
+
+      document.getElementById('branchOverviewTable').innerHTML = summary.map(b => `
+        <tr>
+          <td><b>${b.branch}</b></td>
+          <td>${peso(b.cash)}</td>
+          <td>${peso(b.expenses)}</td>
+          <td style="color:${b.remainder>=0?'var(--success)':'var(--danger)'}"><b>${peso(b.remainder)}</b></td>
+          <td><span class="badge badge-info">${b.onHandUnits} units</span></td>
+        </tr>`).join('');
+    } catch(e) {
+      console.error(e);
+      document.getElementById('statsGrid').innerHTML = `<div class="stat-card" style="grid-column:1/-1"><div class="stat-label" style="color:var(--danger)">⚠️ Connection Error</div><div style="font-size:.8rem;color:var(--muted);margin-top:8px;">${e.message}</div></div>`;
+    }
+  }
+
+  loadAll();
+</script>
+</body>
+</html>
