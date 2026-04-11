@@ -23,7 +23,7 @@ function buildSidebar(activePage) {
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
         <img src="img/sbl-logo.png" alt="SBL" class="sidebar-logo" onerror="this.style.display='none'"/>
-        <div class="sidebar-brand"><span>SBL</span> Gadgets</div>
+        <div class="sidebar-brand"><span>SBL Gadgets</span></div>
       </div>
       <nav class="sidebar-nav">
         ${navHTML}

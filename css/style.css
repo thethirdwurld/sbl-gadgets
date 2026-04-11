@@ -1,66 +1,61 @@
 @import url('https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&display=swap');
 
 :root {
-  --bg: #fafafa;
+  --bg: #f8fcfd;
   --card: #ffffff;
 
-  --sidebar: #ffffff;
-  --sidebar-text: #52525b;
-  --sidebar-active: #7c3aed;
-  --sidebar-active-bg: rgba(124, 58, 237, 0.10);
+  --sidebar: #0B2E33;
+  --sidebar-text: #B8E3E9;
+  --sidebar-active: #4F7C82;
+  --sidebar-active-bg: rgba(79,124,130,0.15);
 
-  --text: #18181b;
-  --muted: #71717a;
+  --text: #0B2E33;
+  --muted: #6b8790;
 
-  --accent: #7c3aed;
-  --accent2: #06b6d4;
+  --accent: #4F7C82;
+  --accent2: #93B1B5;
 
-  --border: #e4e4e7;
-  --input-bg: #f4f4f5;
+  --border: #d9e7ea;
+  --input-bg: #f1f7f8;
 
-  --shadow: rgba(0, 0, 0, 0.05);
+  --shadow: rgba(11, 46, 51, 0.08);
 
-  --danger: #ef4444;
-  --success: #22c55e;
-  --info: #3b82f6;
-  --warning: #f59e0b;
+  --danger: #e74c3c;
+  --success: #2ecc71;
+  --info: #3498db;
+  --warning: #f39c12;
 
-  --table-head: #f4f4f5;
-  --table-row-alt: #fafafa;
+  --table-head: #eef6f7;
+  --table-row-alt: #f7fbfc;
 
-  --modal-overlay: rgba(9, 9, 11, 0.4);
-  --tag-bg: #f4f4f5;
+  --modal-overlay: rgba(11, 46, 51, 0.4);
+  --tag-bg: #e6f2f4;
 }
 [data-theme="dark"]{
-  --bg: #0b0b0f;
-  --card: #111217;
+  --bg: #071c20;
+  --card: #0B2E33;
 
-  --sidebar: #0f0f14;
-  --sidebar-text: #a1a1aa;
-  --sidebar-active: #8b5cf6;
-  --sidebar-active-bg: rgba(139, 92, 246, 0.15);
+  --sidebar: #051417;
+  --sidebar-text: #93B1B5;
+  --sidebar-active: #B8E3E9;
+  --sidebar-active-bg: rgba(184,227,233,0.12);
 
-  --text: #e4e4e7;
-  --muted: #71717a;
+  --text: #e6f2f4;
+  --muted: #7fa1a7;
 
-  --accent: #8b5cf6;
-  --accent2: #22d3ee;
+  --accent: #B8E3E9;
+  --accent2: #4F7C82;
 
-  --border: #1f1f23;
-  --input-bg: #0f0f14;
+  --border: #123a40;
+  --input-bg: #081f23;
 
-  --shadow: rgba(0, 0, 0, 0.4);
+  --shadow: rgba(0,0,0,0.4);
 
-  --danger: #ef4444;
-  --success: #22c55e;
-  --info: #3b82f6;
-  --warning: #f59e0b;
+  --table-head: #081f23;
+  --table-row-alt: #0a262b;
 
-  --table-head: #111217;
-  --table-row-alt: #0f0f14;
-
-  --modal-overlay: rgba(0, 0, 0, 0.6);
-  --tag-bg: #1a1a22;
+  --modal-overlay: rgba(0,0,0,0.6);
+  --tag-bg: #123a40;
 }
 
 *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
