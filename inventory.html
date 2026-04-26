@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Inventory</title>
+<title>SBL Gadgets – Inventory</title>
 <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="css/style.css"/>
 </head>
@@ -13,7 +13,7 @@
   <div id="sidebarContainer"></div>
   <main class="main-content">
     <div class="page-header">
-      <div><div class="page-title">Inventory</div><div class="page-subtitle">Manage all the gadget stocks.</div></div>
+      <div><div class="page-title">Inventory</div><div class="page-subtitle">Manage all gadget stock</div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn btn-outline" onclick="openSearchModal()">🔍 Search</button>
         <button class="btn btn-primary" onclick="openAddModal()">＋ Add Item</button>
@@ -37,13 +37,13 @@
         </div>
         <div class="form-group" style="flex:2;min-width:160px;">
           <label>Quick Search</label>
-          <input type="text" id="filterKeyword" placeholder="Item Name/IMEI" oninput="renderInventory()"/>
+          <input type="text" id="filterKeyword" placeholder="Item name or IMEI..." oninput="renderInventory()"/>
         </div>
       </div>
       <div class="table-card">
         <div class="table-card-header">
           <div class="table-card-title">All Items <span class="badge badge-neutral" id="itemCount">—</span></div>
-          <button class="btn btn-outline btn-sm" onclick="renderInventory()">Refresh</button>
+          <button class="btn btn-outline btn-sm" onclick="renderInventory()">↺ Refresh</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -62,11 +62,11 @@
     <div class="modal-header"><div class="modal-title">➕ Add New Item</div><button class="modal-close" onclick="closeModal('addModal')">✕</button></div>
     <div class="modal-body">
       <div class="form-row">
-        <div class="form-group"><label>Item Name / Model *</label><input type="text" id="add_itemName" placeholder=""/></div>
+        <div class="form-group"><label>Item Name / Model *</label><input type="text" id="add_itemName" placeholder="e.g. iPhone 15 Pro Max"/></div>
         <div class="form-group"><label>Type *</label><select id="add_type"><option value="">Select Type</option><option>Android</option><option>iPad</option><option>iPhone</option><option>Laptop</option></select></div>
       </div>
       <div class="form-row">
-        <div class="form-group"><label>Capacity</label><select id="add_capacity"><option value="">Select Capacity</option><option>128GB</option><option>256GB</option><option>512GB</option><option>1TB</option></select></div>
+        <div class="form-group"><label>Capacity</label><select id="add_capacity"><option value="">Select Capacity</option><option>16GB</option><option>32GB</option><option>64GB</option><option>128GB</option><option>256GB</option><option>512GB</option><option>1TB</option><option>2TB</option><option>4GB RAM</option><option>8GB RAM</option><option>16GB RAM</option><option>N/A</option></select></div>
         <div class="form-group"><label>Color</label><input type="text" id="add_color" placeholder="e.g. Natural Titanium"/></div>
       </div>
       <div class="form-row">
@@ -79,7 +79,7 @@
       </div>
       <div class="form-row">
         <div class="form-group"><label>Battery Health</label><input type="text" id="add_batteryHealth" placeholder="e.g. 95%"/></div>
-        <div class="form-group"><label>IMEI1 (15 digits)</label><input type="text" id="add_imei1" placeholder="000000000000000" maxlength="15"/><div class="hint"></div></div>
+        <div class="form-group"><label>IMEI 1 (15 digits)</label><input type="text" id="add_imei1" placeholder="000000000000000" maxlength="15"/><div class="hint">Must be exactly 15 digits</div></div>
       </div>
       <div class="form-row">
         <div class="form-group"><label>Capital (₱)</label><input type="number" id="add_capital" min="0" placeholder="0.00" step="0.01"/></div>
@@ -89,7 +89,7 @@
     </div>
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="closeModal('addModal')">Cancel</button>
-      <button class="btn btn-primary" id="addBtn" onclick="submitAdd()">Add</button>
+      <button class="btn btn-primary" id="addBtn" onclick="submitAdd()">Save Item</button>
     </div>
   </div>
 </div>
@@ -97,7 +97,7 @@
 <!-- EDIT MODAL -->
 <div class="modal-overlay" id="editModal">
   <div class="modal">
-    <div class="modal-header"><div class="modal-title">Update</div><button class="modal-close" onclick="closeModal('editModal')">✕</button></div>
+    <div class="modal-header"><div class="modal-title">✏️ Update Item</div><button class="modal-close" onclick="closeModal('editModal')">✕</button></div>
     <div class="modal-body">
       <input type="hidden" id="edit_id"/>
       <div class="form-row">
@@ -105,7 +105,7 @@
         <div class="form-group"><label>Type *</label><select id="edit_type"><option value="">Select Type</option><option>Android</option><option>iPad</option><option>iPhone</option><option>Laptop</option></select></div>
       </div>
       <div class="form-row">
-      <div class="form-group"><label>Capacity</label><select id="add_capacity"><option value="">Select Capacity</option><option>128GB</option><option>256GB</option><option>512GB</option><option>1TB</option></select></div>
+        <div class="form-group"><label>Capacity</label><select id="edit_capacity"><option value="">Select Capacity</option><option>16GB</option><option>32GB</option><option>64GB</option><option>128GB</option><option>256GB</option><option>512GB</option><option>1TB</option><option>2TB</option><option>4GB RAM</option><option>8GB RAM</option><option>16GB RAM</option><option>N/A</option></select></div>
         <div class="form-group"><label>Color</label><input type="text" id="edit_color"/></div>
       </div>
       <div class="form-row">
@@ -118,7 +118,7 @@
       </div>
       <div class="form-row">
         <div class="form-group"><label>Battery Health</label><input type="text" id="edit_batteryHealth"/></div>
-        <div class="form-group"><label>IMEI1 (15 digits)</label><input type="text" id="edit_imei1" maxlength="15"/></div>
+        <div class="form-group"><label>IMEI 1 (15 digits)</label><input type="text" id="edit_imei1" maxlength="15"/></div>
       </div>
       <div class="form-row">
         <div class="form-group"><label>Capital (₱)</label><input type="number" id="edit_capital" min="0" step="0.01"/></div>
@@ -155,10 +155,10 @@
         <div class="form-group"><label>Branch</label><select id="s_branch"><option value="">All Branches</option><option>Cubao</option><option>Monumento</option><option>NS</option></select></div>
       </div>
       <div class="form-row">
-        <div class="form-group"><label>Capacity</label><select id="s_capacity"><option value="">Any</option><option>128GB</option><option>256GB</option><option>512GB</option><option>1TB</option></select></div>
+        <div class="form-group"><label>Capacity</label><select id="s_capacity"><option value="">Any</option><option>16GB</option><option>32GB</option><option>64GB</option><option>128GB</option><option>256GB</option><option>512GB</option><option>1TB</option><option>2TB</option><option>4GB RAM</option><option>8GB RAM</option><option>16GB RAM</option><option>N/A</option></select></div>
         <div class="form-group"><label>Color</label><input type="text" id="s_color" placeholder="e.g. Black"/></div>
       </div>
-      <div class="form-group"><label>Keyword (Item Name/IMEI)</label><input type="text" id="s_keyword" placeholder="Search Item Name/IMEI"/></div>
+      <div class="form-group"><label>Keyword (Item name or IMEI)</label><input type="text" id="s_keyword" placeholder="Search item name or IMEI..."/></div>
       <div id="searchResults" style="margin-top:14px;"></div>
     </div>
     <div class="modal-footer">
@@ -197,7 +197,7 @@
       });
       document.getElementById('itemCount').textContent = filtered.length;
       if (!filtered.length) {
-        document.getElementById('inventoryTable').innerHTML = `<tr><td colspan="13"><div class="empty-state"><div class="emoji"></div><p>No items found.</p></div></td></tr>`; return;
+        document.getElementById('inventoryTable').innerHTML = `<tr><td colspan="13"><div class="empty-state"><div class="emoji">📦</div><p>No items found.</p></div></td></tr>`; return;
       }
       document.getElementById('inventoryTable').innerHTML = filtered.map(i => {
         const qty = i.quantity || 0;
@@ -216,8 +216,8 @@
           <td>${peso(i.capital)}</td>
           <td>${peso(i.price)}</td>
           <td style="white-space:nowrap;">
-            <button class="btn btn-outline btn-icon btn-sm" onclick="openEdit('${i.id}')">✏️</button>
-            <button class="btn btn-danger btn-icon btn-sm" onclick="openDelete('${i.id}','${(i.item_name||'').replace(/'/g,"\\'")}')">🗑️</button>
+            <button class="btn btn-outline btn-icon btn-sm edit-btn" data-id="${i.id}">✏️</button>
+            <button class="btn btn-danger btn-icon btn-sm delete-btn" data-id="${i.id}" data-name="${(i.item_name||'').replace(/"/g,'&quot;')}">🗑️</button>
           </td>
         </tr>`;
       }).join('');
@@ -261,9 +261,13 @@
     finally { btn.textContent='Save Item'; btn.disabled=false; }
   }
 
-  function openEdit(id) {
-    const i = allItems.find(x=>x.id===id);
-    if (!i) return;
+  async function openEdit(id) {
+    // Try from cache first, fallback to fresh fetch from Supabase
+    let i = allItems.find(x => x.id === id);
+    if (!i) {
+      try { i = await getItemById(id); } catch(e) {}
+    }
+    if (!i) { alert('Item not found. Please refresh and try again.'); return; }
     document.getElementById('edit_id').value=i.id;
     document.getElementById('edit_itemName').value=i.item_name||'';
     document.getElementById('edit_type').value=i.type||'';
@@ -299,7 +303,7 @@
     };
     const err = document.getElementById('editError');
     if (!updates.itemName||!updates.type||!updates.branch) { err.textContent='Required fields missing.'; err.style.display='block'; return; }
-    if (updates.imei1 && !/^\d{15}$/.test(updates.imei1)) { err.textContent='IMEI1 must be exactly 15 digits.'; err.style.display='block'; return; }
+    if (updates.imei1 && !/^\d{15}$/.test(updates.imei1)) { err.textContent='IMEI 1 must be exactly 15 digits.'; err.style.display='block'; return; }
     const btn = document.getElementById('editBtn');
     btn.textContent='Saving...'; btn.disabled=true;
     try { await updateItem(id, updates); closeModal('editModal'); renderInventory(); }
@@ -355,6 +359,15 @@
   }
 
   document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+
+  // Event delegation — handles edit/delete buttons even after table re-renders
+  document.getElementById('inventoryTable').addEventListener('click', function(e) {
+    const editBtn = e.target.closest('.edit-btn');
+    const deleteBtn = e.target.closest('.delete-btn');
+    if (editBtn) openEdit(editBtn.dataset.id);
+    if (deleteBtn) openDelete(deleteBtn.dataset.id, deleteBtn.dataset.name);
+  });
+
   renderInventory();
 </script>
 </body>
