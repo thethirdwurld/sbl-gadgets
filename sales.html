@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Sales</title>
+<title>SBL Gadgets – Sales</title>
 <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="css/style.css"/>
 </head>
@@ -13,7 +13,7 @@
   <div id="sidebarContainer"></div>
   <main class="main-content">
     <div class="page-header">
-      <div><div class="page-title">Sales Record</div><div class="page-subtitle">Track all sales and profit per transaction.</div></div>
+      <div><div class="page-title">Sales Record</div><div class="page-subtitle">Track all sales and profit per transaction</div></div>
       <button class="btn btn-primary" onclick="openAddSale()">＋ Add New Sale</button>
     </div>
     <div class="content-body">
@@ -30,7 +30,7 @@
       <div class="stats-grid" id="salesStats"></div>
 
       <div class="summary-calc-card">
-        <h3>Summary Calculation</h3>
+        <h3>📊 Summary Calculation</h3>
         <div class="calc-row">
           <div class="form-group" style="min-width:130px;"><label>Cash/Expenses From</label><input type="date" id="calcFrom" oninput="calcSummary()"/></div>
           <div class="form-group" style="min-width:130px;"><label>Cash/Expenses To</label><input type="date" id="calcTo" oninput="calcSummary()"/></div>
@@ -52,7 +52,7 @@
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Date</th><th>Item Model</th><th>Branch</th><th>Qty</th><th>Capital/unit</th><th>Sale Price</th><th>Total</th><th>Profit</th><th></th></tr></thead>
+            <thead><tr><th>Date</th><th>Item Model</th><th>Branch</th><th>IMEI Sold</th><th>Qty</th><th>Capital/unit</th><th>Sale Price</th><th>Total</th><th>Profit</th><th></th></tr></thead>
             <tbody id="salesTable"></tbody>
           </table>
         </div>
@@ -70,7 +70,14 @@
         <div class="form-group"><label>Date *</label><input type="date" id="s_date"/></div>
         <div class="form-group"><label>Branch *</label><select id="s_branch" onchange="updateItemDropdown()"><option value="">Select Branch</option><option>Cubao</option><option>Monumento</option><option>NS</option></select></div>
       </div>
-      <div class="form-group"><label>Item Model *</label><select id="s_item" onchange="autofillPrice()"><option value="">Select Branch first, then choose item</option></select></div>
+      <div class="form-group"><label>Item Model *</label><select id="s_item" onchange="onItemChange()"><option value="">Select Branch first, then choose item</option></select></div>
+      <div class="form-group" id="imeiGroup" style="display:none;">
+        <label>IMEI Sold *</label>
+        <select id="s_imei">
+          <option value="">-- Select IMEI --</option>
+        </select>
+        <div class="hint">Select the specific unit being sold</div>
+      </div>
       <div class="form-row">
         <div class="form-group"><label>Quantity Sold *</label><input type="number" id="s_qty" min="1" value="1" oninput="calcSaleTotal()"/></div>
         <div class="form-group"><label>Price per Unit (₱) *</label><input type="number" id="s_price" min="0" step="0.01" placeholder="0.00" oninput="calcSaleTotal()"/></div>
@@ -125,15 +132,42 @@
     const branch = document.getElementById('s_branch').value;
     const filtered = invCache.filter(i => (!branch || i.branch === branch) && (i.quantity||0) > 0);
     document.getElementById('s_item').innerHTML = '<option value="">-- Select Item --</option>' +
-      filtered.map(i=>`<option value="${i.id}" data-cap="${i.capital}" data-price="${i.price}">${i.item_name} (${i.capacity||'N/A'}, ${i.color||''}) — ${i.quantity} left</option>`).join('');
+      filtered.map(i=>`<option value="${i.id}" data-cap="${i.capital}" data-price="${i.price}" data-type="${i.type}" data-imei1="${i.imei1||''}" data-imei2="${i.imei2||''}">${i.item_name} (${i.capacity||'N/A'}, ${i.color||''}) — ${i.quantity} left</option>`).join('');
     document.getElementById('s_price').value='';
+    document.getElementById('imeiGroup').style.display='none';
     document.getElementById('saleSummary').innerHTML='Select an item to see pricing.';
   }
 
-  function autofillPrice() {
+  function onItemChange() {
     const opt = document.getElementById('s_item').selectedOptions[0];
-    if (!opt||!opt.value) return;
-    document.getElementById('s_price').value = opt.dataset.price||'';
+    if (!opt||!opt.value) {
+      document.getElementById('imeiGroup').style.display='none';
+      return;
+    }
+    // Show IMEI dropdown only for iPhone and Android
+    const type = opt.dataset.type || '';
+    const needsImei = type === 'iPhone' || type === 'Android';
+    const imeiGroup = document.getElementById('imeiGroup');
+    const imeiSel = document.getElementById('s_imei');
+    if (needsImei) {
+      const imeis = [];
+      if (opt.dataset.imei1) imeis.push({ label: `IMEI 1: ${opt.dataset.imei1}`, value: opt.dataset.imei1 });
+      if (opt.dataset.imei2) imeis.push({ label: `IMEI 2: ${opt.dataset.imei2}`, value: opt.dataset.imei2 });
+      if (imeis.length > 0) {
+        imeiSel.innerHTML = '<option value="">-- Select IMEI --</option>' +
+          imeis.map(m=>`<option value="${m.value}">${m.label}</option>`).join('');
+        imeiGroup.style.display = 'block';
+      } else {
+        // iPhone/Android pero walang IMEI na nalagay sa inventory
+        imeiSel.innerHTML = '<option value="">No IMEI on record</option>';
+        imeiGroup.style.display = 'block';
+      }
+    } else {
+      imeiGroup.style.display = 'none';
+      imeiSel.innerHTML = '<option value="">N/A</option>';
+    }
+    // Autofill price
+    document.getElementById('s_price').value = opt.dataset.price || '';
     calcSaleTotal();
   }
 
@@ -158,11 +192,17 @@
     const item = invCache.find(i=>i.id===itemId);
     if (!item) { err.textContent='Item not found.'; err.style.display='block'; return; }
     if (qty > (item.quantity||0)) { err.textContent=`Not enough stock. Only ${item.quantity} unit(s) available.`; err.style.display='block'; return; }
+    // Validate IMEI for iPhone/Android
+    const needsImei = item.type === 'iPhone' || item.type === 'Android';
+    const selectedImei = document.getElementById('s_imei').value;
+    if (needsImei && (item.imei1 || item.imei2) && !selectedImei) {
+      err.textContent='Please select the IMEI of the unit being sold.'; err.style.display='block'; return;
+    }
     const totalPrice=qty*price, profit=totalPrice-(qty*(parseFloat(item.capital)||0));
     const btn=document.getElementById('saleBtn');
     btn.textContent='Saving...'; btn.disabled=true;
     try {
-      await addSale({ date, branch, itemId, itemName:item.item_name, itemCapacity:item.capacity, quantitySold:qty, pricePerUnit:price, totalPrice, capitalPerUnit:item.capital, profit });
+      await addSale({ date, branch, itemId, itemName:item.item_name, itemCapacity:item.capacity, quantitySold:qty, pricePerUnit:price, totalPrice, capitalPerUnit:item.capital, profit, imei: selectedImei||null });
       closeModal('addSaleModal'); renderSales(); calcSummary();
     } catch(e) { err.textContent='Error: '+e.message; err.style.display='block'; }
     finally { btn.textContent='Record Sale'; btn.disabled=false; }
@@ -201,13 +241,14 @@
         <div class="stat-card"><div class="stat-label">Transactions</div><div class="stat-value">${sales.length}</div><div class="stat-sub">Sale records</div><div class="stat-icon">🧾</div></div>
       `;
       document.getElementById('saleCount').textContent = sales.length;
-      if (!sales.length) { document.getElementById('salesTable').innerHTML=`<tr><td colspan="9"><div class="empty-state"><div class="emoji"></div><p>No sales yet.</p></div></td></tr>`; return; }
+      if (!sales.length) { document.getElementById('salesTable').innerHTML=`<tr><td colspan="9"><div class="empty-state"><div class="emoji">💰</div><p>No sales yet.</p></div></td></tr>`; return; }
       document.getElementById('salesTable').innerHTML = sales.map(s => {
         const profit=parseFloat(s.profit)||0;
         return `<tr>
           <td>${formatDate(s.date)}</td>
           <td><b>${s.item_name}</b><br><span style="font-size:.72rem;color:var(--muted)">${s.item_capacity||''}</span></td>
           <td>${s.branch}</td>
+          <td style="font-family:monospace;font-size:.78rem;">${s.imei||'—'}</td>
           <td>${s.quantity_sold}</td>
           <td>${peso(s.capital_per_unit)}</td>
           <td>${peso(s.price_per_unit)}</td>
@@ -216,7 +257,7 @@
           <td><button class="btn btn-danger btn-icon btn-sm" onclick="document.getElementById('deleteSaleId').value='${s.id}';openModal('deleteSaleModal')">🗑️</button></td>
         </tr>`;
       }).join('');
-    } catch(e) { showError('salesTable', 9, 'Failed to load sales: '+e.message); }
+    } catch(e) { showError('salesTable', 10, 'Failed to load sales: '+e.message); }
   }
 
   async function calcSummary() {

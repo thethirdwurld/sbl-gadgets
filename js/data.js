@@ -4,7 +4,7 @@ const SUPABASE_KEY = 'sb_publishable_U0Ja05cQBJlZcCafs-Zh0Q_S5D96_nf';
 
 const BRANCHES = ['Cubao', 'Monumento', 'NS'];
 const TYPES = ['Android', 'iPad', 'iPhone', 'Laptop'];
-const CAPACITIES = ['128GB','256GB','512GB','1TB'];
+const CAPACITIES = ['16GB','32GB','64GB','128GB','256GB','512GB','1TB','2TB','4GB RAM','8GB RAM','16GB RAM','N/A'];
 const CONDITIONS = ['Brand New', 'Like New', 'Good', 'Fair', 'Refurbished'];
 
 // ==================== HTTP HELPERS ====================
@@ -98,7 +98,8 @@ async function addSale(sale) {
     price_per_unit: parseFloat(sale.pricePerUnit) || 0,
     total_price: parseFloat(sale.totalPrice) || 0,
     capital_per_unit: parseFloat(sale.capitalPerUnit) || 0,
-    profit: parseFloat(sale.profit) || 0
+    profit: parseFloat(sale.profit) || 0,
+    imei: sale.imei || null
   });
   return rows && rows[0] ? rows[0] : null;
 }

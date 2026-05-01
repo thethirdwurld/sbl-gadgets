@@ -47,7 +47,7 @@
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Type</th><th>Item Model</th><th>Capacity</th><th>Color</th><th>Branch</th><th>Qty</th><th>Condition</th><th>iOS Ver.</th><th>Battery</th><th>IMEI 1</th><th>Capital</th><th>Price</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Type</th><th>Item Model</th><th>Capacity</th><th>Color</th><th>Branch</th><th>Qty</th><th>Condition</th><th>iOS Ver.</th><th>Battery</th><th>IMEI 1</th><th>IMEI 2</th><th>Capital</th><th>Price</th><th>Actions</th></tr></thead>
             <tbody id="inventoryTable"></tbody>
           </table>
         </div>
@@ -74,12 +74,12 @@
         <div class="form-group"><label>Quantity *</label><input type="number" id="add_quantity" min="0" placeholder="0"/></div>
       </div>
       <div class="form-row">
-        <div class="form-group"><label>Condition</label><select id="add_condition"><option value="">Select Condition</option><option>Brand New</option><option>Like New</option><option>Good</option><option>Fair</option><option>Refurbished</option></select></div>
         <div class="form-group"><label>iOS Version</label><input type="text" id="add_iosVersion" placeholder="e.g. 17.4.1"/></div>
+        <div class="form-group"><label>Battery Health</label><input type="text" id="add_batteryHealth" placeholder="e.g. 95%"/></div>
       </div>
       <div class="form-row">
-        <div class="form-group"><label>Battery Health</label><input type="text" id="add_batteryHealth" placeholder="e.g. 95%"/></div>
-        <div class="form-group"><label>IMEI 1 (15 digits)</label><input type="text" id="add_imei1" placeholder="000000000000000" maxlength="15"/><div class="hint">Must be exactly 15 digits</div></div>
+        <div class="form-group"><label>IMEI 1 (15 digits)</label><input type="text" id="add_imei1" placeholder="000000000000000" maxlength="15"/><div class="hint">iPhone/Android only. 15 digits.</div></div>
+        <div class="form-group"><label>IMEI 2 (15 digits)</label><input type="text" id="add_imei2" placeholder="000000000000000" maxlength="15"/><div class="hint">Optional. For dual SIM units.</div></div>
       </div>
       <div class="form-row">
         <div class="form-group"><label>Capital (₱)</label><input type="number" id="add_capital" min="0" placeholder="0.00" step="0.01"/></div>
@@ -117,8 +117,8 @@
         <div class="form-group"><label>iOS Version</label><input type="text" id="edit_iosVersion"/></div>
       </div>
       <div class="form-row">
-        <div class="form-group"><label>Battery Health</label><input type="text" id="edit_batteryHealth"/></div>
-        <div class="form-group"><label>IMEI 1 (15 digits)</label><input type="text" id="edit_imei1" maxlength="15"/></div>
+        <div class="form-group"><label>IMEI 1 (15 digits)</label><input type="text" id="edit_imei1" maxlength="15"/><div class="hint">iPhone/Android only. 15 digits.</div></div>
+        <div class="form-group"><label>IMEI 2 (15 digits)</label><input type="text" id="edit_imei2" maxlength="15"/><div class="hint">Optional. For dual SIM units.</div></div>
       </div>
       <div class="form-row">
         <div class="form-group"><label>Capital (₱)</label><input type="number" id="edit_capital" min="0" step="0.01"/></div>
@@ -213,6 +213,7 @@
           <td>${i.ios_version||'—'}</td>
           <td>${i.battery_health||'—'}</td>
           <td style="font-family:monospace;font-size:.78rem;">${i.imei1||'—'}</td>
+          <td style="font-family:monospace;font-size:.78rem;">${i.imei2||'—'}</td>
           <td>${peso(i.capital)}</td>
           <td>${peso(i.price)}</td>
           <td style="white-space:nowrap;">
@@ -222,12 +223,12 @@
         </tr>`;
       }).join('');
     } catch(e) {
-      showError('inventoryTable', 13, 'Failed to load inventory: ' + e.message);
+      showError('inventoryTable', 14, 'Failed to load inventory: ' + e.message);
     }
   }
 
   function openAddModal() {
-    ['add_itemName','add_color','add_iosVersion','add_batteryHealth','add_imei1'].forEach(f=>document.getElementById(f).value='');
+    ['add_itemName','add_color','add_iosVersion','add_batteryHealth','add_imei1','add_imei2'].forEach(f=>document.getElementById(f).value='');
     ['add_type','add_capacity','add_branch','add_condition'].forEach(f=>document.getElementById(f).value='');
     document.getElementById('add_quantity').value='';
     document.getElementById('add_capital').value='';
@@ -248,12 +249,14 @@
       iosVersion: document.getElementById('add_iosVersion').value.trim(),
       batteryHealth: document.getElementById('add_batteryHealth').value.trim(),
       imei1: document.getElementById('add_imei1').value.trim(),
+      imei2: document.getElementById('add_imei2').value.trim(),
       capital: document.getElementById('add_capital').value,
       price: document.getElementById('add_price').value,
     };
     const err = document.getElementById('addError');
     if (!item.itemName || !item.type || !item.branch || item.quantity==='') { err.textContent='Please fill required fields.'; err.style.display='block'; return; }
     if (item.imei1 && !/^\d{15}$/.test(item.imei1)) { err.textContent='IMEI 1 must be exactly 15 digits.'; err.style.display='block'; return; }
+    if (item.imei2 && !/^\d{15}$/.test(item.imei2)) { err.textContent='IMEI 2 must be exactly 15 digits.'; err.style.display='block'; return; }
     const btn = document.getElementById('addBtn');
     btn.textContent='Saving...'; btn.disabled=true;
     try { await addItem(item); closeModal('addModal'); renderInventory(); }
@@ -279,6 +282,7 @@
     document.getElementById('edit_iosVersion').value=i.ios_version||'';
     document.getElementById('edit_batteryHealth').value=i.battery_health||'';
     document.getElementById('edit_imei1').value=i.imei1||'';
+    document.getElementById('edit_imei2').value=i.imei2||'';
     document.getElementById('edit_capital').value=i.capital||'';
     document.getElementById('edit_price').value=i.price||'';
     document.getElementById('editError').style.display='none';
@@ -298,12 +302,14 @@
       iosVersion: document.getElementById('edit_iosVersion').value.trim(),
       batteryHealth: document.getElementById('edit_batteryHealth').value.trim(),
       imei1: document.getElementById('edit_imei1').value.trim(),
+      imei2: document.getElementById('edit_imei2').value.trim(),
       capital: document.getElementById('edit_capital').value,
       price: document.getElementById('edit_price').value,
     };
     const err = document.getElementById('editError');
     if (!updates.itemName||!updates.type||!updates.branch) { err.textContent='Required fields missing.'; err.style.display='block'; return; }
     if (updates.imei1 && !/^\d{15}$/.test(updates.imei1)) { err.textContent='IMEI 1 must be exactly 15 digits.'; err.style.display='block'; return; }
+    if (updates.imei2 && !/^\d{15}$/.test(updates.imei2)) { err.textContent='IMEI 2 must be exactly 15 digits.'; err.style.display='block'; return; }
     const btn = document.getElementById('editBtn');
     btn.textContent='Saving...'; btn.disabled=true;
     try { await updateItem(id, updates); closeModal('editModal'); renderInventory(); }
