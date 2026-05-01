@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Branch Summary</title>
+<title>SBL Gadgets – Branch Summary</title>
 <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="css/style.css"/>
 </head>
@@ -13,8 +13,8 @@
   <div id="sidebarContainer"></div>
   <main class="main-content">
     <div class="page-header">
-      <div><div class="page-title">Branch Summary</div><div class="page-subtitle">Financial overview per branch.</div></div>
-      <button class="btn btn-outline btn-sm" onclick="renderSummary();renderOnHand();renderMonthly();">Refresh</button>
+      <div><div class="page-title">Branch Summary</div><div class="page-subtitle">Financial overview per branch</div></div>
+      <button class="btn btn-outline btn-sm" onclick="renderSummary();renderOnHand();renderMonthly();">↺ Refresh</button>
     </div>
     <div class="content-body">
 
@@ -32,8 +32,8 @@
       <div class="summary-calc-card">
         <h3>💵 On Hand Cash Range</h3>
         <div class="calc-row">
-          <div class="form-group" style="min-width:140px;"><label>From</label><input type="date" id="ohFrom" oninput="renderOnHand()"/></div>
-          <div class="form-group" style="min-width:140px;"><label>To</label><input type="date" id="ohTo" oninput="renderOnHand()"/></div>
+          <div class="form-group" style="min-width:140px;"><label>Cash Range From</label><input type="date" id="ohFrom" oninput="renderOnHand()"/></div>
+          <div class="form-group" style="min-width:140px;"><label>Cash Range To</label><input type="date" id="ohTo" oninput="renderOnHand()"/></div>
         </div>
         <div class="calc-result" id="ohResult">Select date range to calculate on-hand cash.</div>
       </div>
@@ -53,14 +53,14 @@
 
       <div class="table-card">
         <div class="table-card-header">
-          <div class="table-card-title">Monthly Sales Breakdown</div>
+          <div class="table-card-title">📅 Monthly Sales Breakdown</div>
           <select id="monthBranch" onchange="renderMonthly()" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--input-bg);color:var(--text);font-family:'Merriweather',serif;font-size:.8rem;">
             <option value="">All Branches</option><option>Cubao</option><option>Monumento</option><option>NS</option>
           </select>
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Month</th><th>Branch</th><th>Revenue</th><th>Capital</th><th>Profit</th><th>Units Sold</th></tr></thead>
+            <thead><tr><th>Month</th><th>Branch</th><th>Revenue</th><th>Capital</th><th>Expenses</th><th>Gross Profit</th><th>Net Profit</th><th>Units Sold</th></tr></thead>
             <tbody id="monthlyBody"></tbody>
           </table>
         </div>
@@ -118,32 +118,55 @@
   }
 
   async function renderMonthly() {
-    showLoading('monthlyBody', 6);
+    showLoading('monthlyBody', 8);
     try {
       const branch=document.getElementById('monthBranch').value;
-      const sales = await getSales({ branch: branch||undefined });
+
+      // Fetch sales and expenses in parallel
+      const [sales, expenses] = await Promise.all([
+        getSales({ branch: branch||undefined }),
+        getExpenses({ branch: branch||undefined })
+      ]);
+
+      // Group sales by month + branch
       const groups={};
       sales.forEach(s=>{
         const month=s.date?s.date.substring(0,7):'Unknown';
         const key=`${month}__${s.branch}`;
-        if (!groups[key]) groups[key]={month,branch:s.branch,revenue:0,capital:0,profit:0,units:0};
+        if (!groups[key]) groups[key]={month,branch:s.branch,revenue:0,capital:0,grossProfit:0,expenses:0,netProfit:0,units:0};
         groups[key].revenue+=parseFloat(s.total_price)||0;
         groups[key].capital+=(parseFloat(s.capital_per_unit)||0)*(parseInt(s.quantity_sold)||0);
-        groups[key].profit+=parseFloat(s.profit)||0;
+        groups[key].grossProfit+=parseFloat(s.profit)||0;
         groups[key].units+=parseInt(s.quantity_sold)||0;
       });
+
+      // Add expenses per month + branch
+      expenses.forEach(e=>{
+        const month=e.date?e.date.substring(0,7):'Unknown';
+        const key=`${month}__${e.branch}`;
+        if (!groups[key]) groups[key]={month,branch:e.branch,revenue:0,capital:0,grossProfit:0,expenses:0,netProfit:0,units:0};
+        groups[key].expenses+=parseFloat(e.amount)||0;
+      });
+
+      // Compute net profit = gross profit - expenses
+      Object.values(groups).forEach(r=>{
+        r.netProfit = r.grossProfit - r.expenses;
+      });
+
       const rows=Object.values(groups).sort((a,b)=>b.month.localeCompare(a.month)||a.branch.localeCompare(b.branch));
-      if (!rows.length) { document.getElementById('monthlyBody').innerHTML=`<tr><td colspan="6"><div class="empty-state"><div class="emoji"></div><p>No sales data available.</p></div></td></tr>`; return; }
+      if (!rows.length) { document.getElementById('monthlyBody').innerHTML=`<tr><td colspan="8"><div class="empty-state"><div class="emoji">📅</div><p>No data available.</p></div></td></tr>`; return; }
       document.getElementById('monthlyBody').innerHTML=rows.map(r=>`
         <tr>
           <td><b>${r.month}</b></td>
           <td>${r.branch}</td>
           <td>${peso(r.revenue)}</td>
           <td>${peso(r.capital)}</td>
-          <td><span style="color:${r.profit>=0?'var(--success)':'var(--danger)'}"><b>${peso(r.profit)}</b></span></td>
+          <td><span style="color:var(--danger)">${peso(r.expenses)}</span></td>
+          <td><span style="color:${r.grossProfit>=0?'var(--success)':'var(--danger)'}"><b>${peso(r.grossProfit)}</b></span></td>
+          <td><span style="color:${r.netProfit>=0?'var(--success)':'var(--danger)'}"><b>${peso(r.netProfit)}</b></span></td>
           <td>${r.units}</td>
         </tr>`).join('');
-    } catch(e) { showError('monthlyBody', 6, 'Failed to load: '+e.message); }
+    } catch(e) { showError('monthlyBody', 8, 'Failed to load: '+e.message); }
   }
 
   renderSummary(); renderOnHand(); renderMonthly();
