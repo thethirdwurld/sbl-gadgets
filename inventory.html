@@ -74,7 +74,10 @@
         <div class="form-group"><label>Quantity *</label><input type="number" id="add_quantity" min="0" placeholder="0"/></div>
       </div>
       <div class="form-row">
+        <div class="form-group"><label>Condition</label><select id="add_condition"><option value="">Select Condition</option><option>Brand New</option><option>Like New</option><option>Good</option><option>Fair</option><option>Refurbished</option></select></div>
         <div class="form-group"><label>iOS Version</label><input type="text" id="add_iosVersion" placeholder="e.g. 17.4.1"/></div>
+      </div>
+      <div class="form-row">
         <div class="form-group"><label>Battery Health</label><input type="text" id="add_batteryHealth" placeholder="e.g. 95%"/></div>
       </div>
       <div class="form-row">
@@ -229,7 +232,7 @@
 
   function openAddModal() {
     ['add_itemName','add_color','add_iosVersion','add_batteryHealth','add_imei1','add_imei2'].forEach(f=>document.getElementById(f).value='');
-    ['add_type','add_capacity','add_branch','add_condition'].forEach(f=>document.getElementById(f).value='');
+    ['add_type','add_capacity','add_branch','add_condition'].forEach(f=>{const el=document.getElementById(f);if(el)el.value='';});
     document.getElementById('add_quantity').value='';
     document.getElementById('add_capital').value='';
     document.getElementById('add_price').value='';
