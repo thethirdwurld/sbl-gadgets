@@ -1,53 +1,88 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>SBL Gadgets – Inventory</title>
-<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="css/style.css"/>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SBL Gadgets – Inventory</title>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
 </head>
 <body>
 <script src="js/theme.js"></script>
+
 <div class="app-layout">
   <div id="sidebarContainer"></div>
+
   <main class="main-content">
     <div class="page-header">
-      <div><div class="page-title">Inventory</div><div class="page-subtitle">Manage all gadget stock</div></div>
+      <div>
+        <div class="page-title">Inventory</div>
+        <div class="page-subtitle">Manage all gadget stock</div>
+      </div>
+
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn btn-outline" onclick="openSearchModal()">🔍 Search</button>
         <button class="btn btn-primary" onclick="openAddModal()">＋ Add Item</button>
       </div>
     </div>
+
     <div class="content-body">
       <div class="search-row">
         <div class="form-group">
           <label>Type</label>
           <select id="filterType" onchange="renderInventory()">
             <option value="">All Types</option>
-            <option>Android</option><option>iPad</option><option>iPhone</option><option>Laptop</option>
+            <option>Android</option>
+            <option>iPad</option>
+            <option>iPhone</option>
+            <option>Laptop</option>
           </select>
         </div>
+
         <div class="form-group">
           <label>Branch</label>
           <select id="filterBranch" onchange="renderInventory()">
             <option value="">All Branches</option>
-            <option>Cubao</option><option>Monumento</option><option>NS</option>
+            <option>Cubao</option>
+            <option>Monumento</option>
+            <option>NS</option>
           </select>
         </div>
+
         <div class="form-group" style="flex:2;min-width:160px;">
           <label>Quick Search</label>
           <input type="text" id="filterKeyword" placeholder="Item name or IMEI..." oninput="renderInventory()"/>
         </div>
       </div>
+
       <div class="table-card">
         <div class="table-card-header">
-          <div class="table-card-title">All Items <span class="badge badge-neutral" id="itemCount">—</span></div>
+          <div class="table-card-title">
+            All Items <span class="badge badge-neutral" id="itemCount">—</span>
+          </div>
           <button class="btn btn-outline btn-sm" onclick="renderInventory()">↺ Refresh</button>
         </div>
+
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Type</th><th>Item Model</th><th>Capacity</th><th>Color</th><th>Branch</th><th>Qty</th><th>Condition</th><th>iOS Ver.</th><th>Battery</th><th>IMEI 1</th><th>IMEI 2</th><th>Capital</th><th>Price</th><th>Actions</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Item Model</th>
+                <th>Capacity</th>
+                <th>Color</th>
+                <th>Branch</th>
+                <th>Qty</th>
+                <th>Condition</th>
+                <th>iOS Ver.</th>
+                <th>Battery</th>
+                <th>IMEI 1</th>
+                <th>IMEI 2</th>
+                <th>Capital</th>
+                <th>Price</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
             <tbody id="inventoryTable"></tbody>
           </table>
         </div>
@@ -59,37 +94,128 @@
 <!-- ADD MODAL -->
 <div class="modal-overlay" id="addModal">
   <div class="modal">
-    <div class="modal-header"><div class="modal-title">➕ Add New Item</div><button class="modal-close" onclick="closeModal('addModal')">✕</button></div>
+    <div class="modal-header">
+      <div class="modal-title">➕ Add New Item</div>
+      <button class="modal-close" onclick="closeModal('addModal')">✕</button>
+    </div>
+
     <div class="modal-body">
       <div class="form-row">
-        <div class="form-group"><label>Item Name / Model *</label><input type="text" id="add_itemName" placeholder="e.g. iPhone 15 Pro Max"/></div>
-        <div class="form-group"><label>Type *</label><select id="add_type"><option value="">Select Type</option><option>Android</option><option>iPad</option><option>iPhone</option><option>Laptop</option></select></div>
+        <div class="form-group">
+          <label>Item Name / Model *</label>
+          <input type="text" id="add_itemName" placeholder="e.g. iPhone 15 Pro Max"/>
+        </div>
+
+        <div class="form-group">
+          <label>Type *</label>
+          <select id="add_type">
+            <option value="">Select Type</option>
+            <option>Android</option>
+            <option>iPad</option>
+            <option>iPhone</option>
+            <option>Laptop</option>
+          </select>
+        </div>
       </div>
+
       <div class="form-row">
-        <div class="form-group"><label>Capacity</label><select id="add_capacity"><option value="">Select Capacity</option><option>16GB</option><option>32GB</option><option>64GB</option><option>128GB</option><option>256GB</option><option>512GB</option><option>1TB</option><option>2TB</option><option>4GB RAM</option><option>8GB RAM</option><option>16GB RAM</option><option>N/A</option></select></div>
-        <div class="form-group"><label>Color</label><input type="text" id="add_color" placeholder="e.g. Natural Titanium"/></div>
+        <div class="form-group">
+          <label>Capacity</label>
+          <select id="add_capacity">
+            <option value="">Select Capacity</option>
+            <option>16GB</option>
+            <option>32GB</option>
+            <option>64GB</option>
+            <option>128GB</option>
+            <option>256GB</option>
+            <option>512GB</option>
+            <option>1TB</option>
+            <option>2TB</option>
+            <option>4GB RAM</option>
+            <option>8GB RAM</option>
+            <option>16GB RAM</option>
+            <option>N/A</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Color</label>
+          <input type="text" id="add_color" placeholder="e.g. Natural Titanium"/>
+        </div>
       </div>
+
       <div class="form-row">
-        <div class="form-group"><label>Branch *</label><select id="add_branch"><option value="">Select Branch</option><option>Cubao</option><option>Monumento</option><option>NS</option></select></div>
-        <div class="form-group"><label>Quantity *</label><input type="number" id="add_quantity" min="0" placeholder="0"/></div>
+        <div class="form-group">
+          <label>Branch *</label>
+          <select id="add_branch">
+            <option value="">Select Branch</option>
+            <option>Cubao</option>
+            <option>Monumento</option>
+            <option>NS</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Quantity *</label>
+          <input type="number" id="add_quantity" min="0" placeholder="0"/>
+        </div>
       </div>
+
       <div class="form-row">
-        <div class="form-group"><label>Condition</label><select id="add_condition"><option value="">Select Condition</option><option>Brand New</option><option>Like New</option><option>Good</option><option>Fair</option><option>Refurbished</option></select></div>
-        <div class="form-group"><label>iOS Version</label><input type="text" id="add_iosVersion" placeholder="e.g. 17.4.1"/></div>
+        <div class="form-group">
+          <label>Condition</label>
+          <select id="add_condition">
+            <option value="">Select Condition</option>
+            <option>Brand New</option>
+            <option>Like New</option>
+            <option>Good</option>
+            <option>Fair</option>
+            <option>Refurbished</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>iOS Version</label>
+          <input type="text" id="add_iosVersion" placeholder="e.g. 17.4.1"/>
+        </div>
       </div>
+
       <div class="form-row">
-        <div class="form-group"><label>Battery Health</label><input type="text" id="add_batteryHealth" placeholder="e.g. 95%"/></div>
+        <div class="form-group">
+          <label>Battery Health</label>
+          <input type="text" id="add_batteryHealth" placeholder="e.g. 95%"/>
+        </div>
       </div>
+
       <div class="form-row">
-        <div class="form-group"><label>IMEI 1 (15 digits)</label><input type="text" id="add_imei1" placeholder="000000000000000" maxlength="15"/><div class="hint">iPhone/Android only. 15 digits.</div></div>
-        <div class="form-group"><label>IMEI 2 (15 digits)</label><input type="text" id="add_imei2" placeholder="000000000000000" maxlength="15"/><div class="hint">Optional. For dual SIM units.</div></div>
+        <div class="form-group">
+          <label>IMEI 1 (15 digits)</label>
+          <input type="text" id="add_imei1" placeholder="000000000000000" maxlength="15"/>
+          <div class="hint">iPhone/Android only. 15 digits.</div>
+        </div>
+
+        <div class="form-group">
+          <label>IMEI 2 (15 digits)</label>
+          <input type="text" id="add_imei2" placeholder="000000000000000" maxlength="15"/>
+          <div class="hint">Optional. For dual SIM units.</div>
+        </div>
       </div>
+
       <div class="form-row">
-        <div class="form-group"><label>Capital (₱)</label><input type="number" id="add_capital" min="0" placeholder="0.00" step="0.01"/></div>
-        <div class="form-group"><label>Price (₱)</label><input type="number" id="add_price" min="0" placeholder="0.00" step="0.01"/></div>
+        <div class="form-group">
+          <label>Capital (₱)</label>
+          <input type="number" id="add_capital" min="0" placeholder="0.00" step="0.01"/>
+        </div>
+
+        <div class="form-group">
+          <label>Price (₱)</label>
+          <input type="number" id="add_price" min="0" placeholder="0.00" step="0.01"/>
+        </div>
       </div>
+
       <div id="addError" style="color:var(--danger);font-size:.8rem;display:none;margin-top:4px;"></div>
     </div>
+
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="closeModal('addModal')">Cancel</button>
       <button class="btn btn-primary" id="addBtn" onclick="submitAdd()">Save Item</button>
@@ -100,35 +226,130 @@
 <!-- EDIT MODAL -->
 <div class="modal-overlay" id="editModal">
   <div class="modal">
-    <div class="modal-header"><div class="modal-title">✏️ Update Item</div><button class="modal-close" onclick="closeModal('editModal')">✕</button></div>
+    <div class="modal-header">
+      <div class="modal-title">✏️ Update Item</div>
+      <button class="modal-close" onclick="closeModal('editModal')">✕</button>
+    </div>
+
     <div class="modal-body">
       <input type="hidden" id="edit_id"/>
+
       <div class="form-row">
-        <div class="form-group"><label>Item Name / Model *</label><input type="text" id="edit_itemName"/></div>
-        <div class="form-group"><label>Type *</label><select id="edit_type"><option value="">Select Type</option><option>Android</option><option>iPad</option><option>iPhone</option><option>Laptop</option></select></div>
+        <div class="form-group">
+          <label>Item Name / Model *</label>
+          <input type="text" id="edit_itemName"/>
+        </div>
+
+        <div class="form-group">
+          <label>Type *</label>
+          <select id="edit_type">
+            <option value="">Select Type</option>
+            <option>Android</option>
+            <option>iPad</option>
+            <option>iPhone</option>
+            <option>Laptop</option>
+          </select>
+        </div>
       </div>
+
       <div class="form-row">
-        <div class="form-group"><label>Capacity</label><select id="edit_capacity"><option value="">Select Capacity</option><option>16GB</option><option>32GB</option><option>64GB</option><option>128GB</option><option>256GB</option><option>512GB</option><option>1TB</option><option>2TB</option><option>4GB RAM</option><option>8GB RAM</option><option>16GB RAM</option><option>N/A</option></select></div>
-        <div class="form-group"><label>Color</label><input type="text" id="edit_color"/></div>
+        <div class="form-group">
+          <label>Capacity</label>
+          <select id="edit_capacity">
+            <option value="">Select Capacity</option>
+            <option>16GB</option>
+            <option>32GB</option>
+            <option>64GB</option>
+            <option>128GB</option>
+            <option>256GB</option>
+            <option>512GB</option>
+            <option>1TB</option>
+            <option>2TB</option>
+            <option>4GB RAM</option>
+            <option>8GB RAM</option>
+            <option>16GB RAM</option>
+            <option>N/A</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Color</label>
+          <input type="text" id="edit_color"/>
+        </div>
       </div>
+
       <div class="form-row">
-        <div class="form-group"><label>Branch *</label><select id="edit_branch"><option value="">Select Branch</option><option>Cubao</option><option>Monumento</option><option>NS</option></select></div>
-        <div class="form-group"><label>Quantity *</label><input type="number" id="edit_quantity" min="0"/></div>
+        <div class="form-group">
+          <label>Branch *</label>
+          <select id="edit_branch">
+            <option value="">Select Branch</option>
+            <option>Cubao</option>
+            <option>Monumento</option>
+            <option>NS</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Quantity *</label>
+          <input type="number" id="edit_quantity" min="0"/>
+        </div>
       </div>
+
       <div class="form-row">
-        <div class="form-group"><label>Condition</label><select id="edit_condition"><option value="">Select Condition</option><option>Brand New</option><option>Like New</option><option>Good</option><option>Fair</option><option>Refurbished</option></select></div>
-        <div class="form-group"><label>iOS Version</label><input type="text" id="edit_iosVersion"/></div>
+        <div class="form-group">
+          <label>Condition</label>
+          <select id="edit_condition">
+            <option value="">Select Condition</option>
+            <option>Brand New</option>
+            <option>Like New</option>
+            <option>Good</option>
+            <option>Fair</option>
+            <option>Refurbished</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>iOS Version</label>
+          <input type="text" id="edit_iosVersion"/>
+        </div>
       </div>
+
       <div class="form-row">
-        <div class="form-group"><label>IMEI 1 (15 digits)</label><input type="text" id="edit_imei1" maxlength="15"/><div class="hint">iPhone/Android only. 15 digits.</div></div>
-        <div class="form-group"><label>IMEI 2 (15 digits)</label><input type="text" id="edit_imei2" maxlength="15"/><div class="hint">Optional. For dual SIM units.</div></div>
+        <div class="form-group">
+          <label>Battery Health</label>
+          <input type="text" id="edit_batteryHealth" placeholder="e.g. 95%"/>
+        </div>
       </div>
+
       <div class="form-row">
-        <div class="form-group"><label>Capital (₱)</label><input type="number" id="edit_capital" min="0" step="0.01"/></div>
-        <div class="form-group"><label>Price (₱)</label><input type="number" id="edit_price" min="0" step="0.01"/></div>
+        <div class="form-group">
+          <label>IMEI 1 (15 digits)</label>
+          <input type="text" id="edit_imei1" maxlength="15"/>
+          <div class="hint">iPhone/Android only. 15 digits.</div>
+        </div>
+
+        <div class="form-group">
+          <label>IMEI 2 (15 digits)</label>
+          <input type="text" id="edit_imei2" maxlength="15"/>
+          <div class="hint">Optional. For dual SIM units.</div>
+        </div>
       </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Capital (₱)</label>
+          <input type="number" id="edit_capital" min="0" step="0.01"/>
+        </div>
+
+        <div class="form-group">
+          <label>Price (₱)</label>
+          <input type="number" id="edit_price" min="0" step="0.01"/>
+        </div>
+      </div>
+
       <div id="editError" style="color:var(--danger);font-size:.8rem;display:none;margin-top:4px;"></div>
     </div>
+
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="closeModal('editModal')">Cancel</button>
       <button class="btn btn-primary" id="editBtn" onclick="submitEdit()">Update Item</button>
@@ -139,8 +360,18 @@
 <!-- DELETE MODAL -->
 <div class="modal-overlay" id="deleteModal">
   <div class="modal" style="max-width:380px;">
-    <div class="modal-header"><div class="modal-title">🗑️ Delete Item</div><button class="modal-close" onclick="closeModal('deleteModal')">✕</button></div>
-    <div class="modal-body"><p style="font-size:.88rem;">Are you sure you want to delete <b id="deleteItemName"></b>? This cannot be undone.</p><input type="hidden" id="deleteItemId"/></div>
+    <div class="modal-header">
+      <div class="modal-title">🗑️ Delete Item</div>
+      <button class="modal-close" onclick="closeModal('deleteModal')">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <p style="font-size:.88rem;">
+        Are you sure you want to delete <b id="deleteItemName"></b>? This cannot be undone.
+      </p>
+      <input type="hidden" id="deleteItemId"/>
+    </div>
+
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="closeModal('deleteModal')">Cancel</button>
       <button class="btn btn-danger" id="delBtn" onclick="confirmDelete()">Delete</button>
@@ -151,19 +382,69 @@
 <!-- SEARCH MODAL -->
 <div class="modal-overlay" id="searchModal">
   <div class="modal" style="max-width:460px;">
-    <div class="modal-header"><div class="modal-title">🔍 Search Inventory</div><button class="modal-close" onclick="closeModal('searchModal')">✕</button></div>
+    <div class="modal-header">
+      <div class="modal-title">🔍 Search Inventory</div>
+      <button class="modal-close" onclick="closeModal('searchModal')">✕</button>
+    </div>
+
     <div class="modal-body">
       <div class="form-row">
-        <div class="form-group"><label>Type</label><select id="s_type"><option value="">All Types</option><option>Android</option><option>iPad</option><option>iPhone</option><option>Laptop</option></select></div>
-        <div class="form-group"><label>Branch</label><select id="s_branch"><option value="">All Branches</option><option>Cubao</option><option>Monumento</option><option>NS</option></select></div>
+        <div class="form-group">
+          <label>Type</label>
+          <select id="s_type">
+            <option value="">All Types</option>
+            <option>Android</option>
+            <option>iPad</option>
+            <option>iPhone</option>
+            <option>Laptop</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Branch</label>
+          <select id="s_branch">
+            <option value="">All Branches</option>
+            <option>Cubao</option>
+            <option>Monumento</option>
+            <option>NS</option>
+          </select>
+        </div>
       </div>
+
       <div class="form-row">
-        <div class="form-group"><label>Capacity</label><select id="s_capacity"><option value="">Any</option><option>16GB</option><option>32GB</option><option>64GB</option><option>128GB</option><option>256GB</option><option>512GB</option><option>1TB</option><option>2TB</option><option>4GB RAM</option><option>8GB RAM</option><option>16GB RAM</option><option>N/A</option></select></div>
-        <div class="form-group"><label>Color</label><input type="text" id="s_color" placeholder="e.g. Black"/></div>
+        <div class="form-group">
+          <label>Capacity</label>
+          <select id="s_capacity">
+            <option value="">Any</option>
+            <option>16GB</option>
+            <option>32GB</option>
+            <option>64GB</option>
+            <option>128GB</option>
+            <option>256GB</option>
+            <option>512GB</option>
+            <option>1TB</option>
+            <option>2TB</option>
+            <option>4GB RAM</option>
+            <option>8GB RAM</option>
+            <option>16GB RAM</option>
+            <option>N/A</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Color</label>
+          <input type="text" id="s_color" placeholder="e.g. Black"/>
+        </div>
       </div>
-      <div class="form-group"><label>Keyword (Item name or IMEI)</label><input type="text" id="s_keyword" placeholder="Search item name or IMEI..."/></div>
+
+      <div class="form-group">
+        <label>Keyword (Item name or IMEI)</label>
+        <input type="text" id="s_keyword" placeholder="Search item name or IMEI..."/>
+      </div>
+
       <div id="searchResults" style="margin-top:14px;"></div>
     </div>
+
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="clearSearchModal()">Clear</button>
       <button class="btn btn-primary" onclick="runSearch()">Search</button>
@@ -174,205 +455,422 @@
 <script src="js/auth.js"></script>
 <script src="js/data.js"></script>
 <script src="js/sidebar.js"></script>
+
 <script>
   requireAuth();
   applyTheme();
+
   document.getElementById('sidebarContainer').innerHTML = buildSidebar('inventory');
   updateThemeBtn();
 
   let allItems = [];
 
-  function openModal(id){ document.getElementById(id).classList.add('open'); }
-  function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function getValue(id) {
+    return document.getElementById(id)?.value?.trim() || '';
+  }
+
+  function setValue(id, value) {
+    const el = document.getElementById(id);
+    if (el) el.value = value || '';
+  }
+
+  function validateImei(imei) {
+    return !imei || /^\d{15}$/.test(imei);
+  }
 
   async function renderInventory() {
-    showLoading('inventoryTable', 13);
+    showLoading('inventoryTable', 14);
+
     try {
       allItems = await getInventory();
+
       const type = document.getElementById('filterType').value;
       const branch = document.getElementById('filterBranch').value;
       const kw = document.getElementById('filterKeyword').value.toLowerCase();
+
       const filtered = allItems.filter(i => {
         if (type && i.type !== type) return false;
         if (branch && i.branch !== branch) return false;
-        if (kw && !i.item_name.toLowerCase().includes(kw) && !(i.imei1||'').includes(kw)) return false;
+
+        if (
+          kw &&
+          !String(i.item_name || '').toLowerCase().includes(kw) &&
+          !String(i.imei1 || '').includes(kw) &&
+          !String(i.imei2 || '').includes(kw)
+        ) {
+          return false;
+        }
+
         return true;
       });
+
       document.getElementById('itemCount').textContent = filtered.length;
+
       if (!filtered.length) {
-        document.getElementById('inventoryTable').innerHTML = `<tr><td colspan="13"><div class="empty-state"><div class="emoji">📦</div><p>No items found.</p></div></td></tr>`; return;
+        document.getElementById('inventoryTable').innerHTML = `
+          <tr>
+            <td colspan="14">
+              <div class="empty-state">
+                <div class="emoji">📦</div>
+                <p>No items found.</p>
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
       }
+
       document.getElementById('inventoryTable').innerHTML = filtered.map(i => {
         const qty = i.quantity || 0;
-        const qBadge = qty===0?`<span class="badge badge-danger">${qty}</span>`:qty<10?`<span class="badge badge-warning">${qty}</span>`:`<span class="badge badge-success">${qty}</span>`;
-        return `<tr>
-          <td><span class="badge badge-neutral">${i.type||'—'}</span></td>
-          <td><b>${i.item_name}</b></td>
-          <td>${i.capacity||'—'}</td>
-          <td>${i.color||'—'}</td>
-          <td>${i.branch}</td>
-          <td>${qBadge}</td>
-          <td>${i.condition||'—'}</td>
-          <td>${i.ios_version||'—'}</td>
-          <td>${i.battery_health||'—'}</td>
-          <td style="font-family:monospace;font-size:.78rem;">${i.imei1||'—'}</td>
-          <td style="font-family:monospace;font-size:.78rem;">${i.imei2||'—'}</td>
-          <td>${peso(i.capital)}</td>
-          <td>${peso(i.price)}</td>
-          <td style="white-space:nowrap;">
-            <button class="btn btn-outline btn-icon btn-sm edit-btn" data-id="${i.id}">✏️</button>
-            <button class="btn btn-danger btn-icon btn-sm delete-btn" data-id="${i.id}" data-name="${(i.item_name||'').replace(/"/g,'&quot;')}">🗑️</button>
-          </td>
-        </tr>`;
+
+        const qBadge =
+          qty === 0
+            ? `<span class="badge badge-danger">${qty}</span>`
+            : qty < 10
+              ? `<span class="badge badge-warning">${qty}</span>`
+              : `<span class="badge badge-success">${qty}</span>`;
+
+        return `
+          <tr>
+            <td><span class="badge badge-neutral">${i.type || '—'}</span></td>
+            <td><b>${i.item_name || '—'}</b></td>
+            <td>${i.capacity || '—'}</td>
+            <td>${i.color || '—'}</td>
+            <td>${i.branch || '—'}</td>
+            <td>${qBadge}</td>
+            <td>${i.condition || '—'}</td>
+            <td>${i.ios_version || '—'}</td>
+            <td>${i.battery_health || '—'}</td>
+            <td style="font-family:monospace;font-size:.78rem;">${i.imei1 || '—'}</td>
+            <td style="font-family:monospace;font-size:.78rem;">${i.imei2 || '—'}</td>
+            <td>${peso(i.capital)}</td>
+            <td>${peso(i.price)}</td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-outline btn-icon btn-sm edit-btn" data-id="${i.id}">✏️</button>
+              <button class="btn btn-danger btn-icon btn-sm delete-btn" data-id="${i.id}" data-name="${String(i.item_name || '').replace(/"/g, '&quot;')}">🗑️</button>
+            </td>
+          </tr>
+        `;
       }).join('');
-    } catch(e) {
+    } catch (e) {
+      console.error(e);
       showError('inventoryTable', 14, 'Failed to load inventory: ' + e.message);
     }
   }
 
   function openAddModal() {
-    ['add_itemName','add_color','add_iosVersion','add_batteryHealth','add_imei1','add_imei2'].forEach(f=>document.getElementById(f).value='');
-    ['add_type','add_capacity','add_branch','add_condition'].forEach(f=>{const el=document.getElementById(f);if(el)el.value='';});
-    document.getElementById('add_quantity').value='';
-    document.getElementById('add_capital').value='';
-    document.getElementById('add_price').value='';
-    document.getElementById('addError').style.display='none';
+    [
+      'add_itemName',
+      'add_color',
+      'add_iosVersion',
+      'add_batteryHealth',
+      'add_imei1',
+      'add_imei2',
+      'add_quantity',
+      'add_capital',
+      'add_price',
+    ].forEach(id => setValue(id, ''));
+
+    [
+      'add_type',
+      'add_capacity',
+      'add_branch',
+      'add_condition',
+    ].forEach(id => setValue(id, ''));
+
+    document.getElementById('addError').style.display = 'none';
     openModal('addModal');
   }
 
   async function submitAdd() {
     const item = {
-      itemName: document.getElementById('add_itemName').value.trim(),
-      type: document.getElementById('add_type').value,
-      capacity: document.getElementById('add_capacity').value,
-      color: document.getElementById('add_color').value.trim(),
-      branch: document.getElementById('add_branch').value,
-      quantity: document.getElementById('add_quantity').value,
-      condition: document.getElementById('add_condition').value,
-      iosVersion: document.getElementById('add_iosVersion').value.trim(),
-      batteryHealth: document.getElementById('add_batteryHealth').value.trim(),
-      imei1: document.getElementById('add_imei1').value.trim(),
-      imei2: document.getElementById('add_imei2').value.trim(),
-      capital: document.getElementById('add_capital').value,
-      price: document.getElementById('add_price').value,
+      itemName: getValue('add_itemName'),
+      type: getValue('add_type'),
+      capacity: getValue('add_capacity'),
+      color: getValue('add_color'),
+      branch: getValue('add_branch'),
+      quantity: getValue('add_quantity'),
+      condition: getValue('add_condition'),
+      iosVersion: getValue('add_iosVersion'),
+      batteryHealth: getValue('add_batteryHealth'),
+      imei1: getValue('add_imei1'),
+      imei2: getValue('add_imei2'),
+      capital: getValue('add_capital'),
+      price: getValue('add_price'),
     };
+
     const err = document.getElementById('addError');
-    if (!item.itemName || !item.type || !item.branch || item.quantity==='') { err.textContent='Please fill required fields.'; err.style.display='block'; return; }
-    if (item.imei1 && !/^\d{15}$/.test(item.imei1)) { err.textContent='IMEI 1 must be exactly 15 digits.'; err.style.display='block'; return; }
-    if (item.imei2 && !/^\d{15}$/.test(item.imei2)) { err.textContent='IMEI 2 must be exactly 15 digits.'; err.style.display='block'; return; }
+
+    if (!item.itemName || !item.type || !item.branch || item.quantity === '') {
+      err.textContent = 'Please fill required fields.';
+      err.style.display = 'block';
+      return;
+    }
+
+    if (!validateImei(item.imei1)) {
+      err.textContent = 'IMEI 1 must be exactly 15 digits.';
+      err.style.display = 'block';
+      return;
+    }
+
+    if (!validateImei(item.imei2)) {
+      err.textContent = 'IMEI 2 must be exactly 15 digits.';
+      err.style.display = 'block';
+      return;
+    }
+
     const btn = document.getElementById('addBtn');
-    btn.textContent='Saving...'; btn.disabled=true;
-    try { await addItem(item); closeModal('addModal'); renderInventory(); }
-    catch(e) { err.textContent='Error: '+e.message; err.style.display='block'; }
-    finally { btn.textContent='Save Item'; btn.disabled=false; }
+    btn.textContent = 'Saving...';
+    btn.disabled = true;
+
+    try {
+      await addItem(item);
+      closeModal('addModal');
+      await renderInventory();
+    } catch (e) {
+      console.error(e);
+      err.textContent = 'Error: ' + e.message;
+      err.style.display = 'block';
+    } finally {
+      btn.textContent = 'Save Item';
+      btn.disabled = false;
+    }
   }
 
   async function openEdit(id) {
-    // Try from cache first, fallback to fresh fetch from Supabase
-    let i = allItems.find(x => x.id === id);
-    if (!i) {
-      try { i = await getItemById(id); } catch(e) {}
+    try {
+      let i = allItems.find(x => String(x.id) === String(id));
+
+      if (!i) {
+        i = await getItemById(id);
+      }
+
+      if (!i) {
+        alert('Item not found. Please refresh and try again.');
+        return;
+      }
+
+      setValue('edit_id', i.id);
+      setValue('edit_itemName', i.item_name);
+      setValue('edit_type', i.type);
+      setValue('edit_capacity', i.capacity);
+      setValue('edit_color', i.color);
+      setValue('edit_branch', i.branch);
+      setValue('edit_quantity', i.quantity);
+      setValue('edit_condition', i.condition);
+      setValue('edit_iosVersion', i.ios_version);
+      setValue('edit_batteryHealth', i.battery_health);
+      setValue('edit_imei1', i.imei1);
+      setValue('edit_imei2', i.imei2);
+      setValue('edit_capital', i.capital);
+      setValue('edit_price', i.price);
+
+      document.getElementById('editError').style.display = 'none';
+      openModal('editModal');
+    } catch (e) {
+      console.error(e);
+      alert('Error opening edit form: ' + e.message);
     }
-    if (!i) { alert('Item not found. Please refresh and try again.'); return; }
-    document.getElementById('edit_id').value=i.id;
-    document.getElementById('edit_itemName').value=i.item_name||'';
-    document.getElementById('edit_type').value=i.type||'';
-    document.getElementById('edit_capacity').value=i.capacity||'';
-    document.getElementById('edit_color').value=i.color||'';
-    document.getElementById('edit_branch').value=i.branch||'';
-    document.getElementById('edit_quantity').value=i.quantity||0;
-    document.getElementById('edit_condition').value=i.condition||'';
-    document.getElementById('edit_iosVersion').value=i.ios_version||'';
-    document.getElementById('edit_batteryHealth').value=i.battery_health||'';
-    document.getElementById('edit_imei1').value=i.imei1||'';
-    document.getElementById('edit_imei2').value=i.imei2||'';
-    document.getElementById('edit_capital').value=i.capital||'';
-    document.getElementById('edit_price').value=i.price||'';
-    document.getElementById('editError').style.display='none';
-    openModal('editModal');
   }
 
   async function submitEdit() {
-    const id = document.getElementById('edit_id').value;
+    const id = getValue('edit_id');
+
     const updates = {
-      itemName: document.getElementById('edit_itemName').value.trim(),
-      type: document.getElementById('edit_type').value,
-      capacity: document.getElementById('edit_capacity').value,
-      color: document.getElementById('edit_color').value.trim(),
-      branch: document.getElementById('edit_branch').value,
-      quantity: document.getElementById('edit_quantity').value,
-      condition: document.getElementById('edit_condition').value,
-      iosVersion: document.getElementById('edit_iosVersion').value.trim(),
-      batteryHealth: document.getElementById('edit_batteryHealth').value.trim(),
-      imei1: document.getElementById('edit_imei1').value.trim(),
-      imei2: document.getElementById('edit_imei2').value.trim(),
-      capital: document.getElementById('edit_capital').value,
-      price: document.getElementById('edit_price').value,
+      itemName: getValue('edit_itemName'),
+      type: getValue('edit_type'),
+      capacity: getValue('edit_capacity'),
+      color: getValue('edit_color'),
+      branch: getValue('edit_branch'),
+      quantity: getValue('edit_quantity'),
+      condition: getValue('edit_condition'),
+      iosVersion: getValue('edit_iosVersion'),
+      batteryHealth: getValue('edit_batteryHealth'),
+      imei1: getValue('edit_imei1'),
+      imei2: getValue('edit_imei2'),
+      capital: getValue('edit_capital'),
+      price: getValue('edit_price'),
     };
+
     const err = document.getElementById('editError');
-    if (!updates.itemName||!updates.type||!updates.branch) { err.textContent='Required fields missing.'; err.style.display='block'; return; }
-    if (updates.imei1 && !/^\d{15}$/.test(updates.imei1)) { err.textContent='IMEI 1 must be exactly 15 digits.'; err.style.display='block'; return; }
-    if (updates.imei2 && !/^\d{15}$/.test(updates.imei2)) { err.textContent='IMEI 2 must be exactly 15 digits.'; err.style.display='block'; return; }
+
+    if (!updates.itemName || !updates.type || !updates.branch || updates.quantity === '') {
+      err.textContent = 'Required fields missing.';
+      err.style.display = 'block';
+      return;
+    }
+
+    if (!validateImei(updates.imei1)) {
+      err.textContent = 'IMEI 1 must be exactly 15 digits.';
+      err.style.display = 'block';
+      return;
+    }
+
+    if (!validateImei(updates.imei2)) {
+      err.textContent = 'IMEI 2 must be exactly 15 digits.';
+      err.style.display = 'block';
+      return;
+    }
+
     const btn = document.getElementById('editBtn');
-    btn.textContent='Saving...'; btn.disabled=true;
-    try { await updateItem(id, updates); closeModal('editModal'); renderInventory(); }
-    catch(e) { err.textContent='Error: '+e.message; err.style.display='block'; }
-    finally { btn.textContent='Update Item'; btn.disabled=false; }
+    btn.textContent = 'Saving...';
+    btn.disabled = true;
+
+    try {
+      await updateItem(id, updates);
+      closeModal('editModal');
+      await renderInventory();
+    } catch (e) {
+      console.error(e);
+      err.textContent = 'Error: ' + e.message;
+      err.style.display = 'block';
+    } finally {
+      btn.textContent = 'Update Item';
+      btn.disabled = false;
+    }
   }
 
   function openDelete(id, name) {
-    document.getElementById('deleteItemId').value=id;
-    document.getElementById('deleteItemName').textContent=name;
+    setValue('deleteItemId', id);
+    document.getElementById('deleteItemName').textContent = name;
     openModal('deleteModal');
   }
+
   async function confirmDelete() {
     const btn = document.getElementById('delBtn');
-    btn.textContent='Deleting...'; btn.disabled=true;
-    try { await deleteItem(document.getElementById('deleteItemId').value); closeModal('deleteModal'); renderInventory(); }
-    catch(e) { alert('Error: '+e.message); }
-    finally { btn.textContent='Delete'; btn.disabled=false; }
+    btn.textContent = 'Deleting...';
+    btn.disabled = true;
+
+    try {
+      await deleteItem(getValue('deleteItemId'));
+      closeModal('deleteModal');
+      await renderInventory();
+    } catch (e) {
+      console.error(e);
+      alert('Error: ' + e.message);
+    } finally {
+      btn.textContent = 'Delete';
+      btn.disabled = false;
+    }
   }
 
-  function openSearchModal() { document.getElementById('searchResults').innerHTML=''; openModal('searchModal'); }
-  function clearSearchModal() {
-    ['s_type','s_branch','s_capacity'].forEach(f=>document.getElementById(f).value='');
-    ['s_color','s_keyword'].forEach(f=>document.getElementById(f).value='');
-    document.getElementById('searchResults').innerHTML='';
+  function openSearchModal() {
+    document.getElementById('searchResults').innerHTML = '';
+    openModal('searchModal');
   }
+
+  function clearSearchModal() {
+    ['s_type', 's_branch', 's_capacity'].forEach(id => setValue(id, ''));
+    ['s_color', 's_keyword'].forEach(id => setValue(id, ''));
+    document.getElementById('searchResults').innerHTML = '';
+  }
+
   async function runSearch() {
-    const t=document.getElementById('s_type').value;
-    const b=document.getElementById('s_branch').value;
-    const cap=document.getElementById('s_capacity').value;
-    const col=document.getElementById('s_color').value.toLowerCase();
-    const kw=document.getElementById('s_keyword').value.toLowerCase();
-    document.getElementById('searchResults').innerHTML='<p style="color:var(--muted);font-style:italic;font-size:.8rem;">⏳ Searching...</p>';
+    const t = getValue('s_type');
+    const b = getValue('s_branch');
+    const cap = getValue('s_capacity');
+    const col = getValue('s_color').toLowerCase();
+    const kw = getValue('s_keyword').toLowerCase();
+
+    document.getElementById('searchResults').innerHTML = `
+      <p style="color:var(--muted);font-style:italic;font-size:.8rem;">⏳ Searching...</p>
+    `;
+
     try {
       const inv = await getInventory();
+
       const results = inv.filter(i => {
-        if (t && i.type!==t) return false;
-        if (b && i.branch!==b) return false;
-        if (cap && i.capacity!==cap) return false;
-        if (col && !(i.color||'').toLowerCase().includes(col)) return false;
-        if (kw && !i.item_name.toLowerCase().includes(kw) && !(i.imei1||'').includes(kw)) return false;
+        if (t && i.type !== t) return false;
+        if (b && i.branch !== b) return false;
+        if (cap && i.capacity !== cap) return false;
+        if (col && !String(i.color || '').toLowerCase().includes(col)) return false;
+
+        if (
+          kw &&
+          !String(i.item_name || '').toLowerCase().includes(kw) &&
+          !String(i.imei1 || '').includes(kw) &&
+          !String(i.imei2 || '').includes(kw)
+        ) {
+          return false;
+        }
+
         return true;
       });
-      if (!results.length) { document.getElementById('searchResults').innerHTML='<div class="empty-state"><div class="emoji">🔍</div><p>No results found.</p></div>'; return; }
+
+      if (!results.length) {
+        document.getElementById('searchResults').innerHTML = `
+          <div class="empty-state">
+            <div class="emoji">🔍</div>
+            <p>No results found.</p>
+          </div>
+        `;
+        return;
+      }
+
       document.getElementById('searchResults').innerHTML = `
-        <div style="font-size:.78rem;color:var(--muted);margin-bottom:8px;">${results.length} result(s) found</div>
+        <div style="font-size:.78rem;color:var(--muted);margin-bottom:8px;">
+          ${results.length} result(s) found
+        </div>
+
         <div class="table-wrap" style="max-height:280px;overflow-y:auto;border:1.5px solid var(--border);border-radius:10px;">
-          <table><thead><tr><th>Model</th><th>Type</th><th>Branch</th><th>Qty</th><th>IMEI</th></tr></thead>
-          <tbody>${results.map(i=>`<tr><td><b>${i.item_name}</b><br><span style="font-size:.7rem;color:var(--muted)">${i.capacity||''} ${i.color||''}</span></td><td><span class="badge badge-neutral">${i.type}</span></td><td>${i.branch}</td><td>${i.quantity||0}</td><td style="font-family:monospace;font-size:.75rem;">${i.imei1||'—'}</td></tr>`).join('')}</tbody>
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Type</th>
+                <th>Branch</th>
+                <th>Qty</th>
+                <th>IMEI</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              ${results.map(i => `
+                <tr>
+                  <td>
+                    <b>${i.item_name || '—'}</b><br>
+                    <span style="font-size:.7rem;color:var(--muted)">
+                      ${i.capacity || ''} ${i.color || ''}
+                    </span>
+                  </td>
+                  <td><span class="badge badge-neutral">${i.type || '—'}</span></td>
+                  <td>${i.branch || '—'}</td>
+                  <td>${i.quantity || 0}</td>
+                  <td style="font-family:monospace;font-size:.75rem;">
+                    ${i.imei1 || i.imei2 || '—'}
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
           </table>
-        </div>`;
-    } catch(e) { document.getElementById('searchResults').innerHTML=`<p style="color:var(--danger);font-size:.8rem;">Error: ${e.message}</p>`; }
+        </div>
+      `;
+    } catch (e) {
+      console.error(e);
+      document.getElementById('searchResults').innerHTML = `
+        <p style="color:var(--danger);font-size:.8rem;">Error: ${e.message}</p>
+      `;
+    }
   }
 
-  document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+  document.querySelectorAll('.modal-overlay').forEach(o => {
+    o.addEventListener('click', e => {
+      if (e.target === o) o.classList.remove('open');
+    });
+  });
 
-  // Event delegation — handles edit/delete buttons even after table re-renders
   document.getElementById('inventoryTable').addEventListener('click', function(e) {
     const editBtn = e.target.closest('.edit-btn');
     const deleteBtn = e.target.closest('.delete-btn');
+
     if (editBtn) openEdit(editBtn.dataset.id);
     if (deleteBtn) openDelete(deleteBtn.dataset.id, deleteBtn.dataset.name);
   });
