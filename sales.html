@@ -253,84 +253,58 @@
     document.getElementById(id).classList.remove('open');
   }
 
-  async function openAddSale() {
-    document.getElementById('s_date').value = today();
-    document.getElementById('s_branch').value = '';
-    document.getElementById('s_item').innerHTML = '<option value="">Select Branch first, then choose item</option>';
-    document.getElementById('s_imei').innerHTML = '<option value="">-- Select IMEI --</option>';
-    document.getElementById('imeiGroup').style.display = 'none';
-    document.getElementById('s_qty').value = 1;
-    document.getElementById('s_price').value = '';
-    document.getElementById('s_payment_method').value = 'Cash';
-    document.getElementById('saleSummary').innerHTML = 'Fill in fields to see profit calculation.';
-    document.getElementById('saleError').style.display = 'none';
+async function openAddSale() {
+  document.getElementById('s_date').value = today();
+  document.getElementById('s_branch').value = '';
+  document.getElementById('s_item').innerHTML = '<option value="">Select Branch first</option>';
+  document.getElementById('s_imei').innerHTML = '<option value="">Select product first</option>';
+  document.getElementById('imeiGroup').style.display = 'none';
 
-    invCache = await getInventory();
-    openModal('addSaleModal');
-  }
+  openModal('addSaleModal');
+}
 
-  function updateItemDropdown() {
-    const branch = document.getElementById('s_branch').value;
+async function updateItemDropdown() {
+  const branch = document.getElementById('s_branch').value;
 
-    const filtered = invCache.filter(item => {
-      return item.branch === branch && item.sold !== true && (parseInt(item.quantity) || 0) > 0;
-    });
+  if (!branch) return;
 
-    document.getElementById('s_item').innerHTML =
-      '<option value="">-- Select Item --</option>' +
-      filtered.map(item => {
-        const imeiText = item.imei1 || item.imei2 || 'No IMEI';
-        return `
-          <option
-            value="${item.id}"
-            data-cap="${item.capital || 0}"
-            data-price="${item.price || 0}"
-            data-type="${item.type || ''}"
-            data-imei1="${item.imei1 || ''}"
-            data-imei2="${item.imei2 || ''}"
-          >
-            ${item.item_name} (${item.capacity || 'N/A'}, ${item.color || ''}) — ${imeiText}
-          </option>
-        `;
-      }).join('');
+  const products = await getProducts(branch);
 
-    document.getElementById('s_price').value = '';
-    document.getElementById('imeiGroup').style.display = 'none';
-    document.getElementById('saleSummary').innerHTML = 'Select an item to see pricing.';
-  }
+  const available = products.filter(p => (p.quantity || 0) > 0);
 
-  function onItemChange() {
-    const select = document.getElementById('s_item');
-    const opt = select.selectedOptions[0];
+  document.getElementById('s_item').innerHTML =
+    '<option value="">-- Select Product --</option>' +
+    available.map(p => `
+      <option
+        value="${p.id}"
+        data-name="${p.item_name}"
+        data-cap="${p.capital}"
+        data-price="${p.price}"
+      >
+        ${p.item_name} (${p.capacity || 'N/A'}) — ${p.quantity} pcs
+      </option>
+    `).join('');
+}
 
-    if (!opt || !opt.value) {
-      document.getElementById('imeiGroup').style.display = 'none';
-      return;
-    }
+async function onItemChange() {
+  const productId = document.getElementById('s_item').value;
 
-    const imei1 = opt.dataset.imei1 || '';
-    const imei2 = opt.dataset.imei2 || '';
-    const imeis = [];
+  if (!productId) return;
 
-    if (imei1) imeis.push({ label: `IMEI 1: ${imei1}`, value: imei1 });
-    if (imei2) imeis.push({ label: `IMEI 2: ${imei2}`, value: imei2 });
+  const units = await getAvailableUnitsByProduct(productId);
 
-    const imeiGroup = document.getElementById('imeiGroup');
-    const imeiSelect = document.getElementById('s_imei');
+  const imeiDropdown = document.getElementById('s_imei');
 
-    if (imeis.length > 0) {
-      imeiSelect.innerHTML =
-        '<option value="">-- Select IMEI --</option>' +
-        imeis.map(i => `<option value="${i.value}">${i.label}</option>`).join('');
-      imeiGroup.style.display = 'block';
-    } else {
-      imeiSelect.innerHTML = '<option value="">No IMEI on record</option>';
-      imeiGroup.style.display = 'block';
-    }
+  imeiDropdown.innerHTML =
+    '<option value="">-- Select IMEI --</option>' +
+    units.map(u => `
+      <option value="${u.id}">
+        ${u.imei1 || u.imei2 || 'No IMEI'}
+      </option>
+    `).join('');
 
-    document.getElementById('s_price').value = opt.dataset.price || '';
-    calcSaleTotal();
-  }
+  document.getElementById('imeiGroup').style.display = 'block';
+}
 
   function calcSaleTotal() {
     const opt = document.getElementById('s_item').selectedOptions[0];
@@ -352,79 +326,60 @@
     `;
   }
 
-  async function submitSale() {
-    const date = document.getElementById('s_date').value;
-    const branch = document.getElementById('s_branch').value;
-    const itemId = document.getElementById('s_item').value;
-    const price = parseFloat(document.getElementById('s_price').value) || 0;
-    const paymentMethod = document.getElementById('s_payment_method').value;
-    const selectedImei = document.getElementById('s_imei').value;
-    const err = document.getElementById('saleError');
+async function submitSale() {
+  const date = document.getElementById('s_date').value;
+  const branch = document.getElementById('s_branch').value;
+  const productId = document.getElementById('s_item').value;
+  const unitId = document.getElementById('s_imei').value;
+  const price = parseFloat(document.getElementById('s_price').value) || 0;
+  const paymentMethod = document.getElementById('s_payment_method').value;
 
-    err.style.display = 'none';
+  const err = document.getElementById('saleError');
+  err.style.display = 'none';
 
-    if (!date || !branch || !itemId || price <= 0 || !paymentMethod) {
-      err.textContent = 'Please fill all required fields.';
-      err.style.display = 'block';
-      return;
-    }
-
-    const item = invCache.find(i => String(i.id) === String(itemId));
-
-    if (!item) {
-      err.textContent = 'Item not found.';
-      err.style.display = 'block';
-      return;
-    }
-
-    if (item.sold === true) {
-      err.textContent = 'This unit is already sold.';
-      err.style.display = 'block';
-      return;
-    }
-
-    if ((item.imei1 || item.imei2) && !selectedImei) {
-      err.textContent = 'Please select the IMEI of the unit being sold.';
-      err.style.display = 'block';
-      return;
-    }
-
-    const qty = 1;
-    const capital = parseFloat(item.capital) || 0;
-    const totalPrice = qty * price;
-    const profit = totalPrice - capital;
-
-    const btn = document.getElementById('saleBtn');
-    btn.textContent = 'Saving...';
-    btn.disabled = true;
-
-    try {
-      await addSale({
-        date,
-        branch,
-        itemId,
-        itemName: item.item_name,
-        itemCapacity: item.capacity,
-        quantitySold: qty,
-        pricePerUnit: price,
-        totalPrice,
-        capitalPerUnit: capital,
-        profit,
-        imei: selectedImei || item.imei1 || item.imei2 || null,
-        paymentMethod,
-      });
-
-      closeModal('addSaleModal');
-      await renderSales();
-      await calcSummary();
-    } catch (e) {
-      err.textContent = 'Error: ' + e.message;
-      err.style.display = 'block';
-    } finally {
-      btn.textContent = 'Record Sale';
-      btn.disabled = false;
-    }
+  if (!date || !branch || !productId || !unitId || price <= 0) {
+    err.textContent = 'Complete all fields.';
+    err.style.display = 'block';
+    return;
   }
+
+  const productRows = await sbFetch(`inventory_products?id=eq.${productId}`);
+  const product = productRows && productRows[0];
+
+  if (!product) {
+    err.textContent = 'Product not found.';
+    err.style.display = 'block';
+    return;
+  }
+
+  const capital = parseFloat(product.capital) || 0;
+  const profit = price - capital;
+
+  try {
+    await sbPost('sales', {
+      date,
+      branch,
+      item_name: product.item_name,
+      item_capacity: product.capacity,
+      quantity_sold: 1,
+      price_per_unit: price,
+      total_price: price,
+      capital_per_unit: capital,
+      profit,
+      payment_method: paymentMethod,
+      imei: unitId,
+    });
+
+    await markUnitSold(unitId);
+    await decreaseProductQuantity(productId);
+
+    closeModal('addSaleModal');
+    await renderSales();
+  } catch (e) {
+    err.textContent = e.message;
+    err.style.display = 'block';
+  }
+}
 
   async function confirmDeleteSale() {
     const btn = document.getElementById('delSaleBtn');

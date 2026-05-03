@@ -383,3 +383,39 @@ function getPaymentMethodTotal(paymentSummary, method) {
     ? paymentSummary[method]
     : 0;
 }
+
+// ==================== NEW PRODUCT + UNIT SYSTEM ====================
+
+async function getProducts(branch) {
+  let q = 'order=created_at.desc';
+
+  if (branch) {
+    q = `branch=eq.${encodeURIComponent(branch)}&${q}`;
+  }
+
+  return sbGet('inventory_products', q);
+}
+
+async function getAvailableUnitsByProduct(productId) {
+  return sbGet(`inventory_units?product_id=eq.${productId}&status=eq.available`);
+}
+
+async function markUnitSold(unitId) {
+  await sbPatch('inventory_units', unitId, {
+    status: 'sold',
+    sold_date: today(),
+  });
+}
+
+async function decreaseProductQuantity(productId) {
+  const rows = await sbFetch(`inventory_products?id=eq.${productId}`);
+  const product = rows && rows[0];
+
+  if (!product) return;
+
+  const newQty = Math.max(0, (product.quantity || 0) - 1);
+
+  await sbPatch('inventory_products', productId, {
+    quantity: newQty,
+  });
+}
