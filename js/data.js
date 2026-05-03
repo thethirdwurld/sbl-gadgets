@@ -275,41 +275,35 @@ async function deleteSale(id) {
   const rows = await sbFetch(`sales?id=eq.${id}`);
   const sale = rows && rows[0] ? rows[0] : null;
 
-  if (sale) {
-    if (sale.unit_id) {
-const unitRows = await sbFetch(`inventory_units?id=eq.${sale.unit_id}`);
-const unit = unitRows && unitRows[0];
+  if (sale && sale.unit_id) {
+    const unitRows = await sbFetch(`inventory_units?id=eq.${sale.unit_id}`);
+    const unit = unitRows && unitRows[0];
 
-await sbPatch('inventory_units', sale.unit_id, {
-  status: 'available',
-  sold_date: null,
-});
+    await sbPatch('inventory_units', sale.unit_id, {
+      status: 'available',
+      sold_date: null,
+    });
 
-if (unit && unit.source_inventory_id) {
-  await sbPatch('inventory', unit.source_inventory_id, {
-    quantity: 1,
-    sold: false,
-    sold_date: null,
-  });
-}
+    if (unit && unit.product_id) {
+      const productRows = await sbFetch(`inventory_products?id=eq.${unit.product_id}`);
+      const product = productRows && productRows[0];
 
-      if (sale.item_name && sale.branch) {
-        const products = await sbGet(
-          'inventory_products',
-          `item_name=eq.${encodeURIComponent(sale.item_name)}&branch=eq.${encodeURIComponent(sale.branch)}`
-        );
-
-        const product = products && products[0];
-
-        if (product) {
-          await sbPatch('inventory_products', product.id, {
-            quantity: (parseInt(product.quantity) || 0) + 1,
-          });
-        }
+      if (product) {
+        await sbPatch('inventory_products', product.id, {
+          quantity: (parseInt(product.quantity) || 0) + 1,
+        });
       }
     }
 
-    await restoreInventoryFromSale(sale);
+    if (unit && unit.source_inventory_id) {
+      const inventoryId = normalizeSourceInventoryId(unit.source_inventory_id);
+
+      await sbPatch('inventory', inventoryId, {
+        quantity: 1,
+        sold: false,
+        sold_date: null,
+      });
+    }
   }
 
   return sbDelete('sales', id);
@@ -508,9 +502,10 @@ async function markUnitSold(unitId) {
     sold_date: today(),
   });
 
-  // Also update old inventory table so Inventory + Sold Items stay synced
   if (unit && unit.source_inventory_id) {
-    await sbPatch('inventory', unit.source_inventory_id, {
+    const inventoryId = normalizeSourceInventoryId(unit.source_inventory_id);
+
+    await sbPatch('inventory', inventoryId, {
       quantity: 0,
       sold: true,
       sold_date: today(),
@@ -531,4 +526,9 @@ async function decreaseProductQuantity(productId) {
   await sbPatch('inventory_products', productId, {
     quantity: newQty,
   });
+}
+
+function normalizeSourceInventoryId(sourceId) {
+  if (!sourceId) return null;
+  return String(sourceId).replace(/-\d+$/, '');
 }
