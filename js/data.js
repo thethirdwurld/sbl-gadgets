@@ -6,6 +6,7 @@ const BRANCHES = ['Cubao', 'Monumento', 'NS'];
 const TYPES = ['Android', 'iPad', 'iPhone', 'Laptop'];
 const CAPACITIES = ['128GB','256GB','512GB','1TB'];
 const CONDITIONS = ['Brand New', 'Like New', 'Good', 'Fair', 'Refurbished'];
+const PAYMENT_METHODS = ['Cash', 'Bank Transfer', 'Credit Card', 'GGives', 'BillEase', 'SPayLater', 'Skyro'];
 
 // ==================== HTTP HELPERS ====================
 async function sbFetch(path, options = {}) {
@@ -76,6 +77,8 @@ function mapItemToDb(item) {
     imei2: item.imei2 || null,
     capital: parseFloat(item.capital) || 0,
     price: parseFloat(item.price) || 0,
+    sold: item.sold === true ? true : false,
+    sold_date: item.soldDate || null,
   };
 }
 
@@ -85,6 +88,12 @@ async function getInventory(filters = {}) {
 
   if (filters.type) q.push(`type=eq.${encodeURIComponent(filters.type)}`);
   if (filters.branch) q.push(`branch=eq.${encodeURIComponent(filters.branch)}`);
+
+  // Default: only show available inventory.
+  // Use getInventory({ includeSold: true }) when you need sold/history records.
+  if (!filters.includeSold) {
+    q.push('sold=eq.false');
+  }
 
   return sbGet('inventory', q.join('&'));
 }
@@ -100,7 +109,14 @@ async function addItem(item) {
 }
 
 async function updateItem(id, item) {
-  const rows = await sbPatch('inventory', id, mapItemToDb(item));
+  const current = await getItemById(id);
+
+  const rows = await sbPatch('inventory', id, {
+    ...mapItemToDb(item),
+    sold: current?.sold === true,
+    sold_date: current?.sold_date || null,
+  });
+
   return rows && rows[0] ? rows[0] : null;
 }
 
@@ -116,6 +132,36 @@ async function adjustQuantity(id, delta) {
   return sbPatch('inventory', id, { quantity: newQty });
 }
 
+async function markInventorySold(id) {
+  const item = await getItemById(id);
+  if (!item) return null;
+
+  const qty = Math.max(0, (parseInt(item.quantity) || 0) - 1);
+
+  const rows = await sbPatch('inventory', id, {
+    quantity: qty,
+    sold: true,
+    sold_date: today(),
+  });
+
+  return rows && rows[0] ? rows[0] : null;
+}
+
+async function restoreInventoryFromSale(sale) {
+  if (!sale || !sale.inventory_id) return;
+
+  const item = await getItemById(sale.inventory_id);
+  if (!item) return;
+
+  const qty = (parseInt(item.quantity) || 0) + (parseInt(sale.quantity_sold) || 1);
+
+  await sbPatch('inventory', sale.inventory_id, {
+    quantity: qty,
+    sold: false,
+    sold_date: null,
+  });
+}
+
 // ==================== SALES ====================
 async function getSales(filters = {}) {
   const q = [];
@@ -128,21 +174,33 @@ async function getSales(filters = {}) {
 }
 
 async function addSale(sale) {
-  await adjustQuantity(sale.itemId, -(parseInt(sale.quantitySold) || 0));
+  const item = await getItemById(sale.itemId);
+
+  if (!item) {
+    throw new Error('Inventory item not found.');
+  }
+
+  if (item.sold === true) {
+    throw new Error('This unit is already marked as sold.');
+  }
 
   const rows = await sbPost('sales', {
     date: sale.date,
     branch: sale.branch,
     item_id: sale.itemId || null,
+    inventory_id: String(sale.itemId || ''),
     item_name: sale.itemName,
     item_capacity: sale.itemCapacity || null,
-    quantity_sold: parseInt(sale.quantitySold) || 0,
+    quantity_sold: 1,
     price_per_unit: parseFloat(sale.pricePerUnit) || 0,
     total_price: parseFloat(sale.totalPrice) || 0,
     capital_per_unit: parseFloat(sale.capitalPerUnit) || 0,
     profit: parseFloat(sale.profit) || 0,
     imei: sale.imei || null,
+    payment_method: sale.paymentMethod || 'Cash',
   });
+
+  await markInventorySold(sale.itemId);
 
   return rows && rows[0] ? rows[0] : null;
 }
@@ -151,8 +209,8 @@ async function deleteSale(id) {
   const rows = await sbFetch(`sales?id=eq.${id}`);
   const sale = rows && rows[0] ? rows[0] : null;
 
-  if (sale && sale.item_id) {
-    await adjustQuantity(sale.item_id, parseInt(sale.quantity_sold) || 0);
+  if (sale) {
+    await restoreInventoryFromSale(sale);
   }
 
   return sbDelete('sales', id);
@@ -207,6 +265,22 @@ async function getDashboardStats() {
   };
 }
 
+function buildPaymentSummary(sales) {
+  const summary = {};
+
+  PAYMENT_METHODS.forEach(method => {
+    summary[method] = 0;
+  });
+
+  sales.forEach(s => {
+    const method = s.payment_method || 'Cash';
+    if (!summary[method]) summary[method] = 0;
+    summary[method] += parseFloat(s.total_price) || 0;
+  });
+
+  return summary;
+}
+
 async function getBranchSummary(dateFrom, dateTo) {
   const [allSales, allExp, allInv] = await Promise.all([
     getSales({ from: dateFrom, to: dateTo }),
@@ -218,8 +292,12 @@ async function getBranchSummary(dateFrom, dateTo) {
     const bSales = allSales.filter(s => s.branch === branch);
     const bExp = allExp.filter(e => e.branch === branch);
 
-    const cash = bSales.reduce((s, x) => s + (parseFloat(x.total_price) || 0), 0);
+    const paymentSummary = buildPaymentSummary(bSales);
+    const totalSales = bSales.reduce((s, x) => s + (parseFloat(x.total_price) || 0), 0);
+    const cash = paymentSummary.Cash || 0;
     const expenses = bExp.reduce((s, x) => s + (parseFloat(x.amount) || 0), 0);
+    const grossProfit = bSales.reduce((s, x) => s + (parseFloat(x.profit) || 0), 0);
+    const netProfit = grossProfit - expenses;
     const remainder = cash - expenses;
 
     const onHandUnits = allInv
@@ -229,10 +307,14 @@ async function getBranchSummary(dateFrom, dateTo) {
     return {
       branch,
       cash,
+      totalSales,
       expenses,
       remainder,
       onHandCash: remainder,
       onHandUnits,
+      paymentSummary,
+      grossProfit,
+      netProfit,
     };
   });
 }
@@ -257,35 +339,4 @@ function formatDate(d) {
     day: 'numeric',
     year: 'numeric',
   });
-}
-
-function showLoading(tbodyId, cols) {
-  const el = document.getElementById(tbodyId);
-
-  if (el) {
-    el.innerHTML = `
-      <tr>
-        <td colspan="${cols}" style="text-align:center;padding:30px;color:var(--muted);font-style:italic;font-size:.85rem;">
-          ⏳ Loading...
-        </td>
-      </tr>
-    `;
-  }
-}
-
-function showError(tbodyId, cols, msg) {
-  const el = document.getElementById(tbodyId);
-
-  if (el) {
-    el.innerHTML = `
-      <tr>
-        <td colspan="${cols}">
-          <div class="empty-state">
-            <div class="emoji">⚠️</div>
-            <p style="color:var(--danger)">${msg}</p>
-          </div>
-        </td>
-      </tr>
-    `;
-  }
 }
