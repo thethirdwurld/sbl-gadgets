@@ -3,7 +3,7 @@ function buildSidebar(activePage) {
   const nav = [
     { id: 'dashboard', label: 'Dashboard', icon: '📊', href: 'dashboard.html' },
     { id: 'inventory', label: 'Inventory', icon: '📦', href: 'inventory.html' },
-    { id: 'sold-items', label: 'Sold Items', icon: '✅', href: 'sold-items.html' },
+    { id: 'sold-items', label: 'Sold Units', icon: '✅', href: 'sold-items.html' },
     { id: 'restock', label: 'Restock', icon: '🔄', href: 'restock.html' },
     { id: 'sales', label: 'Sales Record', icon: '💰', href: 'sales.html' },
     { id: 'expenses', label: 'Expenses', icon: '🧾', href: 'expenses.html' },
