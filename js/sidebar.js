@@ -3,6 +3,7 @@ function buildSidebar(activePage) {
   const nav = [
     { id: 'dashboard', label: 'Dashboard', icon: '📊', href: 'dashboard.html' },
     { id: 'inventory', label: 'Inventory', icon: '📦', href: 'inventory.html' },
+    { id: 'sold-items', label: 'Sold Items', icon: '✅', href: 'sold-items.html' },
     { id: 'restock', label: 'Restock', icon: '🔄', href: 'restock.html' },
     { id: 'sales', label: 'Sales Record', icon: '💰', href: 'sales.html' },
     { id: 'expenses', label: 'Expenses', icon: '🧾', href: 'expenses.html' },
@@ -31,7 +32,9 @@ function buildSidebar(activePage) {
       <div class="sidebar-footer">
         <button class="theme-toggle" onclick="toggleTheme(); updateThemeBtn();">🌙 Dark Mode</button>
         <button class="btn-logout" onclick="logout()">⏻ Logout</button>
-        <div style="font-size:.7rem;color:var(--muted);text-align:center;margin-top:8px;font-style:italic;">Logged in as: <b>${getUser()}</b></div>
+        <div style="font-size:.7rem;color:var(--muted);text-align:center;margin-top:8px;font-style:italic;">
+          Logged in as: <b>${getUser()}</b>
+        </div>
       </div>
     </aside>
   `;

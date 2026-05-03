@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SBL Gadgets – Sold Items</title>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+
+<body>
+<script src="js/theme.js"></script>
+
+<div class="app-layout">
+  <div id="sidebarContainer"></div>
+
+  <main class="main-content">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Sold Items</div>
+        <div class="page-subtitle">Track inventory items marked as sold</div>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="renderSoldItems()">↺ Refresh</button>
+    </div>
+
+    <div class="content-body">
+
+      <div class="search-row">
+        <div class="form-group">
+          <label>Search</label>
+          <input type="text" id="searchInput" placeholder="Search model, IMEI, branch..." oninput="renderSoldItems()"/>
+        </div>
+
+        <div class="form-group">
+          <label>Branch</label>
+          <select id="branchFilter" onchange="renderSoldItems()">
+            <option value="">All Branches</option>
+            <option>Cubao</option>
+            <option>Monumento</option>
+            <option>NS</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Sold From</label>
+          <input type="date" id="fromDate" onchange="renderSoldItems()"/>
+        </div>
+
+        <div class="form-group">
+          <label>Sold To</label>
+          <input type="date" id="toDate" onchange="renderSoldItems()"/>
+        </div>
+      </div>
+
+      <div class="stats-grid" id="soldStats"></div>
+
+      <div class="table-card">
+        <div class="table-card-header">
+          <div class="table-card-title">
+            Sold Inventory <span class="badge badge-neutral" id="soldCount">—</span>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sold Date</th>
+                <th>Item</th>
+                <th>Branch</th>
+                <th>IMEI 1</th>
+                <th>IMEI 2</th>
+                <th>Capital</th>
+                <th>Price</th>
+                <th>Profit</th>
+                <th>Qty</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="soldTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- RESTORE MODAL -->
+<div class="modal-overlay" id="restoreModal">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-header">
+      <div class="modal-title">Restore Item?</div>
+      <button class="modal-close" onclick="closeModal('restoreModal')">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <p style="font-size:.88rem;">
+        This will move the item back to available inventory.
+      </p>
+      <input type="hidden" id="restoreId"/>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('restoreModal')">Cancel</button>
+      <button class="btn btn-success" id="restoreBtn" onclick="confirmRestore()">Restore</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sidebar.js"></script>
+
+<script>
+  requireAuth();
+  applyTheme();
+
+  document.getElementById('sidebarContainer').innerHTML = buildSidebar('sold-items');
+  updateThemeBtn();
+
+  let soldCache = [];
+
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  async function renderSoldItems() {
+    showLoading('soldTable', 10);
+
+    try {
+      soldCache = await getInventory({ includeSold: true });
+
+      const search = document.getElementById('searchInput').value.toLowerCase().trim();
+      const branch = document.getElementById('branchFilter').value;
+      const fromDate = document.getElementById('fromDate').value;
+      const toDate = document.getElementById('toDate').value;
+
+      let rows = soldCache.filter(item => item.sold === true);
+
+      if (branch) {
+        rows = rows.filter(item => item.branch === branch);
+      }
+
+      if (fromDate) {
+        rows = rows.filter(item => item.sold_date && item.sold_date >= fromDate);
+      }
+
+      if (toDate) {
+        rows = rows.filter(item => item.sold_date && item.sold_date <= toDate);
+      }
+
+      if (search) {
+        rows = rows.filter(item => {
+          const haystack = [
+            item.item_name,
+            item.type,
+            item.capacity,
+            item.color,
+            item.branch,
+            item.imei1,
+            item.imei2,
+            item.condition,
+          ].join(' ').toLowerCase();
+
+          return haystack.includes(search);
+        });
+      }
+
+      const totalCapital = rows.reduce((sum, item) => sum + (parseFloat(item.capital) || 0), 0);
+      const totalPrice = rows.reduce((sum, item) => sum + (parseFloat(item.price) || 0), 0);
+      const totalProfit = totalPrice - totalCapital;
+
+      document.getElementById('soldStats').innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">Sold Items</div>
+          <div class="stat-value">${rows.length}</div>
+          <div class="stat-sub">Filtered result</div>
+          <div class="stat-icon">✅</div>
+        </div>
+
+        <div class="stat-card danger">
+          <div class="stat-label">Total Capital</div>
+          <div class="stat-value" style="font-size:1.25rem;">${peso(totalCapital)}</div>
+          <div class="stat-sub">Inventory capital</div>
+          <div class="stat-icon">💸</div>
+        </div>
+
+        <div class="stat-card success">
+          <div class="stat-label">Total Price</div>
+          <div class="stat-value" style="font-size:1.25rem;">${peso(totalPrice)}</div>
+          <div class="stat-sub">Listed selling price</div>
+          <div class="stat-icon">💵</div>
+        </div>
+
+        <div class="stat-card info">
+          <div class="stat-label">Estimated Profit</div>
+          <div class="stat-value" style="font-size:1.25rem;">${peso(totalProfit)}</div>
+          <div class="stat-sub">Price minus capital</div>
+          <div class="stat-icon">📈</div>
+        </div>
+      `;
+
+      document.getElementById('soldCount').textContent = rows.length;
+
+      if (!rows.length) {
+        document.getElementById('soldTable').innerHTML = `
+          <tr>
+            <td colspan="10">
+              <div class="empty-state">
+                <div class="emoji">✅</div>
+                <p>No sold items found.</p>
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      document.getElementById('soldTable').innerHTML = rows.map(item => {
+        const capital = parseFloat(item.capital) || 0;
+        const price = parseFloat(item.price) || 0;
+        const profit = price - capital;
+
+        return `
+          <tr>
+            <td>${item.sold_date ? formatDate(item.sold_date) : '—'}</td>
+
+            <td>
+              <b>${item.item_name}</b><br>
+              <span style="font-size:.72rem;color:var(--muted)">
+                ${item.type || ''} • ${item.capacity || 'N/A'} • ${item.color || ''}
+              </span>
+            </td>
+
+            <td>${item.branch || '—'}</td>
+            <td style="font-family:monospace;font-size:.78rem;">${item.imei1 || '—'}</td>
+            <td style="font-family:monospace;font-size:.78rem;">${item.imei2 || '—'}</td>
+            <td>${peso(capital)}</td>
+            <td>${peso(price)}</td>
+
+            <td>
+              <span style="color:${profit >= 0 ? 'var(--success)' : 'var(--danger)'}">
+                <b>${peso(profit)}</b>
+              </span>
+            </td>
+
+            <td>${item.quantity || 0}</td>
+
+            <td>
+              <button
+                class="btn btn-outline btn-sm"
+                onclick="openRestore('${item.id}')"
+              >
+                Restore
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    } catch (e) {
+      showError('soldTable', 10, 'Failed to load sold items: ' + e.message);
+    }
+  }
+
+  function openRestore(id) {
+    document.getElementById('restoreId').value = id;
+    openModal('restoreModal');
+  }
+
+  async function confirmRestore() {
+    const id = document.getElementById('restoreId').value;
+    const btn = document.getElementById('restoreBtn');
+
+    btn.textContent = 'Restoring...';
+    btn.disabled = true;
+
+    try {
+      await sbPatch('inventory', id, {
+        sold: false,
+        sold_date: null,
+        quantity: 1,
+      });
+
+      closeModal('restoreModal');
+      await renderSoldItems();
+    } catch (e) {
+      alert('Error: ' + e.message);
+    } finally {
+      btn.textContent = 'Restore';
+      btn.disabled = false;
+    }
+  }
+
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', event => {
+      if (event.target === overlay) overlay.classList.remove('open');
+    });
+  });
+
+  renderSoldItems();
+</script>
+</body>
+</html>
