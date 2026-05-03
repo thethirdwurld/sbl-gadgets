@@ -292,18 +292,21 @@ async function onItemChange() {
   if (!productId) return;
 
   const units = await getAvailableUnitsByProduct(productId);
-
   const imeiDropdown = document.getElementById('s_imei');
 
   imeiDropdown.innerHTML =
     '<option value="">-- Select IMEI --</option>' +
     units.map(u => `
-      <option value="${u.id}">
+      <option value="${String(u.id).trim()}">
         ${u.imei1 || u.imei2 || 'No IMEI'}
       </option>
     `).join('');
 
   document.getElementById('imeiGroup').style.display = 'block';
+
+  const opt = document.getElementById('s_item').selectedOptions[0];
+  document.getElementById('s_price').value = opt?.dataset.price || '';
+  calcSaleTotal();
 }
 
   function calcSaleTotal() {
@@ -330,7 +333,7 @@ async function submitSale() {
   const date = document.getElementById('s_date').value;
   const branch = document.getElementById('s_branch').value;
   const productId = document.getElementById('s_item').value;
-  const unitId = document.getElementById('s_imei').value;
+  const unitId = document.getElementById('s_imei').value.trim();
   const price = parseFloat(document.getElementById('s_price').value) || 0;
   const paymentMethod = document.getElementById('s_payment_method').value;
 
