@@ -277,10 +277,21 @@ async function deleteSale(id) {
 
   if (sale) {
     if (sale.unit_id) {
-      await sbPatch('inventory_units', sale.unit_id, {
-        status: 'available',
-        sold_date: null,
-      });
+const unitRows = await sbFetch(`inventory_units?id=eq.${sale.unit_id}`);
+const unit = unitRows && unitRows[0];
+
+await sbPatch('inventory_units', sale.unit_id, {
+  status: 'available',
+  sold_date: null,
+});
+
+if (unit && unit.source_inventory_id) {
+  await sbPatch('inventory', unit.source_inventory_id, {
+    quantity: 1,
+    sold: false,
+    sold_date: null,
+  });
+}
 
       if (sale.item_name && sale.branch) {
         const products = await sbGet(
@@ -489,10 +500,24 @@ async function getAvailableUnitsByProduct(productId) {
 }
 
 async function markUnitSold(unitId) {
+  const unitRows = await sbFetch(`inventory_units?id=eq.${unitId}`);
+  const unit = unitRows && unitRows[0];
+
   await sbPatch('inventory_units', unitId, {
     status: 'sold',
     sold_date: today(),
   });
+
+  // Also update old inventory table so Inventory + Sold Items stay synced
+  if (unit && unit.source_inventory_id) {
+    await sbPatch('inventory', unit.source_inventory_id, {
+      quantity: 0,
+      sold: true,
+      sold_date: today(),
+    });
+  }
+
+  return unit;
 }
 
 async function decreaseProductQuantity(productId) {
