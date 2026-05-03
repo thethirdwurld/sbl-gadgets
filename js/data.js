@@ -104,8 +104,73 @@ async function getItemById(id) {
 }
 
 async function addItem(item) {
-  const rows = await sbPost('inventory', mapItemToDb(item));
-  return rows && rows[0] ? rows[0] : null;
+  const inventoryRows = await sbPost('inventory', mapItemToDb(item));
+  const inventoryItem = inventoryRows && inventoryRows[0] ? inventoryRows[0] : null;
+
+  if (!inventoryItem) return null;
+
+  const productKey = [
+    item.itemName || '',
+    item.type || '',
+    item.capacity || '',
+    item.color || '',
+    item.branch || '',
+    item.condition || '',
+    item.iosVersion || '',
+    item.batteryHealth || '',
+    parseFloat(item.capital) || 0,
+    parseFloat(item.price) || 0,
+  ].join('|');
+
+  let products = await sbGet(
+    'inventory_products',
+    `product_key=eq.${encodeURIComponent(productKey)}`
+  );
+
+  let product = products && products[0];
+
+  if (!product) {
+    const createdProducts = await sbPost('inventory_products', {
+      product_key: productKey,
+      item_name: item.itemName,
+      type: item.type,
+      capacity: item.capacity || null,
+      color: item.color || null,
+      branch: item.branch,
+      condition: item.condition || null,
+      ios_version: item.iosVersion || null,
+      battery_health: item.batteryHealth || null,
+      capital: parseFloat(item.capital) || 0,
+      price: parseFloat(item.price) || 0,
+      quantity: 0,
+    });
+
+    product = createdProducts && createdProducts[0];
+  }
+
+  const qty = parseInt(item.quantity) || 1;
+
+  for (let i = 0; i < qty; i++) {
+    await sbPost('inventory_units', {
+      product_id: product.id,
+      source_inventory_id: `${inventoryItem.id}-${i + 1}`,
+      imei1: item.imei1 || null,
+      imei2: item.imei2 || null,
+      status: 'available',
+      branch: item.branch,
+      item_name: item.itemName,
+      capacity: item.capacity || null,
+      color: item.color || null,
+      capital: parseFloat(item.capital) || 0,
+      price: parseFloat(item.price) || 0,
+    });
+  }
+
+  await sbPatch('inventory_products', product.id, {
+    quantity: (parseInt(product.quantity) || 0) + qty,
+  });
+
+  return inventoryItem;
 }
 
 async function updateItem(id, item) {
