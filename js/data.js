@@ -387,17 +387,18 @@ function getPaymentMethodTotal(paymentSummary, method) {
 // ==================== NEW PRODUCT + UNIT SYSTEM ====================
 
 async function getProducts(branch) {
-  let q = 'order=created_at.desc';
-
-  if (branch) {
-    q = `branch=eq.${encodeURIComponent(branch)}&${q}`;
-  }
+  const q = branch
+    ? `branch=eq.${encodeURIComponent(branch)}`
+    : '';
 
   return sbGet('inventory_products', q);
 }
 
 async function getAvailableUnitsByProduct(productId) {
-  return sbGet(`inventory_units?product_id=eq.${productId}&status=eq.available`);
+  return sbGet(
+    'inventory_units',
+    `product_id=eq.${productId}&status=eq.available`
+  );
 }
 
 async function markUnitSold(unitId) {
