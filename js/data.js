@@ -136,12 +136,13 @@ async function markInventorySold(id) {
   const item = await getItemById(id);
   if (!item) return null;
 
-  const qty = Math.max(0, (parseInt(item.quantity) || 0) - 1);
+  const currentQty = parseInt(item.quantity) || 0;
+  const newQty = Math.max(0, currentQty - 1);
 
   const rows = await sbPatch('inventory', id, {
-    quantity: qty,
-    sold: true,
-    sold_date: today(),
+    quantity: newQty,
+    sold: newQty <= 0,
+    sold_date: newQty <= 0 ? today() : null,
   });
 
   return rows && rows[0] ? rows[0] : null;
@@ -339,4 +340,46 @@ function formatDate(d) {
     day: 'numeric',
     year: 'numeric',
   });
+}
+
+function showLoading(tbodyId, cols) {
+  const el = document.getElementById(tbodyId);
+
+  if (el) {
+    el.innerHTML = `
+      <tr>
+        <td colspan="${cols}" style="text-align:center;padding:30px;color:var(--muted);font-style:italic;font-size:.85rem;">
+          ⏳ Loading...
+        </td>
+      </tr>
+    `;
+  }
+}
+
+function showError(tbodyId, cols, msg) {
+  const el = document.getElementById(tbodyId);
+
+  if (el) {
+    el.innerHTML = `
+      <tr>
+        <td colspan="${cols}">
+          <div class="empty-state">
+            <div class="emoji">⚠️</div>
+            <p style="color:var(--danger)">${msg}</p>
+          </div>
+        </td>
+      </tr>
+    `;
+  }
+}
+
+// ==================== COMPATIBILITY HELPERS ====================
+function normalizeBranchParam(branch) {
+  return branch || undefined;
+}
+
+function getPaymentMethodTotal(paymentSummary, method) {
+  return paymentSummary && paymentSummary[method]
+    ? paymentSummary[method]
+    : 0;
 }

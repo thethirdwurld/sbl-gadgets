@@ -7,24 +7,41 @@
 <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="css/style.css"/>
 </head>
+
 <body>
 <script src="js/theme.js"></script>
+
 <div class="app-layout">
   <div id="sidebarContainer"></div>
+
   <main class="main-content">
     <div class="page-header">
-      <div><div class="page-title">Branch Summary</div><div class="page-subtitle">Financial overview per branch</div></div>
+      <div>
+        <div class="page-title">Branch Summary</div>
+        <div class="page-subtitle">Financial overview per branch</div>
+      </div>
       <button class="btn btn-outline btn-sm" onclick="renderSummary();renderOnHand();renderMonthly();">↺ Refresh</button>
     </div>
+
     <div class="content-body">
 
       <div class="summary-calc-card">
         <h3>📅 Date Range Filter</h3>
         <div class="calc-row">
-          <div class="form-group" style="min-width:140px;"><label>From</label><input type="date" id="filterFrom" oninput="renderSummary()"/></div>
-          <div class="form-group" style="min-width:140px;"><label>To</label><input type="date" id="filterTo" oninput="renderSummary()"/></div>
+          <div class="form-group" style="min-width:140px;">
+            <label>From</label>
+            <input type="date" id="filterFrom" oninput="renderSummary()"/>
+          </div>
+
+          <div class="form-group" style="min-width:140px;">
+            <label>To</label>
+            <input type="date" id="filterTo" oninput="renderSummary()"/>
+          </div>
+
           <div style="display:flex;align-items:flex-end;padding-bottom:1px;">
-            <button class="btn btn-outline btn-sm" onclick="document.getElementById('filterFrom').value='';document.getElementById('filterTo').value='';renderSummary();">All Time</button>
+            <button class="btn btn-outline btn-sm" onclick="document.getElementById('filterFrom').value='';document.getElementById('filterTo').value='';renderSummary();">
+              All Time
+            </button>
           </div>
         </div>
       </div>
@@ -32,21 +49,52 @@
       <div class="summary-calc-card">
         <h3>💵 On Hand Cash Range</h3>
         <div class="calc-row">
-          <div class="form-group" style="min-width:140px;"><label>Cash Range From</label><input type="date" id="ohFrom" oninput="renderOnHand()"/></div>
-          <div class="form-group" style="min-width:140px;"><label>Cash Range To</label><input type="date" id="ohTo" oninput="renderOnHand()"/></div>
+          <div class="form-group" style="min-width:140px;">
+            <label>Cash Range From</label>
+            <input type="date" id="ohFrom" oninput="renderOnHand()"/>
+          </div>
+
+          <div class="form-group" style="min-width:140px;">
+            <label>Cash Range To</label>
+            <input type="date" id="ohTo" oninput="renderOnHand()"/>
+          </div>
         </div>
+
         <div class="calc-result" id="ohResult">Select date range to calculate on-hand cash.</div>
       </div>
 
       <div class="stats-grid" id="summaryStats"></div>
 
       <div class="table-card">
-        <div class="table-card-header"><div class="table-card-title">Branch Summary</div></div>
+        <div class="table-card-header">
+          <div class="table-card-title">Branch Summary</div>
+        </div>
+
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Branch</th><th>Cash (Sales)</th><th>Expenses</th><th>Remainder</th><th>On Hand Cash</th><th>On Hand Units</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Branch</th>
+                <th>Cash</th>
+                <th>Bank Transfer</th>
+                <th>Credit Card</th>
+                <th>GGives</th>
+                <th>BillEase</th>
+                <th>SPayLater</th>
+                <th>Skyro</th>
+                <th>Total Sales</th>
+                <th>Expenses</th>
+                <th>Net Profit</th>
+                <th>Cash On Hand</th>
+                <th>On Hand Units</th>
+              </tr>
+            </thead>
+
             <tbody id="summaryBody"></tbody>
-            <tfoot><tr id="summaryFoot"></tr></tfoot>
+
+            <tfoot>
+              <tr id="summaryFoot"></tr>
+            </tfoot>
           </table>
         </div>
       </div>
@@ -54,122 +102,300 @@
       <div class="table-card">
         <div class="table-card-header">
           <div class="table-card-title">📅 Monthly Sales Breakdown</div>
+
           <select id="monthBranch" onchange="renderMonthly()" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--input-bg);color:var(--text);font-family:'Merriweather',serif;font-size:.8rem;">
-            <option value="">All Branches</option><option>Cubao</option><option>Monumento</option><option>NS</option>
+            <option value="">All Branches</option>
+            <option>Cubao</option>
+            <option>Monumento</option>
+            <option>NS</option>
           </select>
         </div>
+
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Month</th><th>Branch</th><th>Revenue</th><th>Capital</th><th>Expenses</th><th>Gross Profit</th><th>Net Profit</th><th>Units Sold</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Month</th>
+                <th>Branch</th>
+                <th>Revenue</th>
+                <th>Capital</th>
+                <th>Expenses</th>
+                <th>Gross Profit</th>
+                <th>Net Profit</th>
+                <th>Units Sold</th>
+              </tr>
+            </thead>
+
             <tbody id="monthlyBody"></tbody>
           </table>
         </div>
       </div>
+
     </div>
   </main>
 </div>
+
 <script src="js/auth.js"></script>
 <script src="js/data.js"></script>
 <script src="js/sidebar.js"></script>
+
 <script>
-  requireAuth(); applyTheme();
+  requireAuth();
+  applyTheme();
+
   document.getElementById('sidebarContainer').innerHTML = buildSidebar('summary');
   updateThemeBtn();
 
+  function sumBy(summary, getter) {
+    return summary.reduce((total, branch) => total + (parseFloat(getter(branch)) || 0), 0);
+  }
+
   async function renderSummary() {
-    showLoading('summaryBody', 6);
+    showLoading('summaryBody', 13);
+
     try {
-      const from=document.getElementById('filterFrom').value;
-      const to=document.getElementById('filterTo').value;
-      const summary = await getBranchSummary(from,to);
-      const totCash=summary.reduce((s,b)=>s+b.cash,0);
-      const totExp=summary.reduce((s,b)=>s+b.expenses,0);
-      const totRem=summary.reduce((s,b)=>s+b.remainder,0);
-      const totOH=summary.reduce((s,b)=>s+b.onHandCash,0);
-      const totUnits=summary.reduce((s,b)=>s+b.onHandUnits,0);
+      const from = document.getElementById('filterFrom').value;
+      const to = document.getElementById('filterTo').value;
+
+      const summary = await getBranchSummary(from, to);
+
+      const totalSales = sumBy(summary, b => b.totalSales);
+      const totalExpenses = sumBy(summary, b => b.expenses);
+      const totalNetProfit = sumBy(summary, b => b.netProfit);
+      const totalUnits = sumBy(summary, b => b.onHandUnits);
+
       document.getElementById('summaryStats').innerHTML = `
-        <div class="stat-card success"><div class="stat-label">Total Sales</div><div class="stat-value" style="font-size:1.25rem;">${peso(totCash)}</div><div class="stat-sub">All branches</div><div class="stat-icon">💵</div></div>
-        <div class="stat-card danger"><div class="stat-label">Total Expenses</div><div class="stat-value" style="font-size:1.25rem;">${peso(totExp)}</div><div class="stat-sub">All branches</div><div class="stat-icon">🧾</div></div>
-        <div class="stat-card info"><div class="stat-label">Net Remainder</div><div class="stat-value" style="font-size:1.25rem;">${peso(totRem)}</div><div class="stat-sub">Sales minus expenses</div><div class="stat-icon">📊</div></div>
-        <div class="stat-card"><div class="stat-label">On Hand Units</div><div class="stat-value">${totUnits}</div><div class="stat-sub">In stock now</div><div class="stat-icon">📦</div></div>
+        <div class="stat-card success">
+          <div class="stat-label">Total Sales</div>
+          <div class="stat-value" style="font-size:1.25rem;">${peso(totalSales)}</div>
+          <div class="stat-sub">All payment methods</div>
+          <div class="stat-icon">💵</div>
+        </div>
+
+        <div class="stat-card danger">
+          <div class="stat-label">Total Expenses</div>
+          <div class="stat-value" style="font-size:1.25rem;">${peso(totalExpenses)}</div>
+          <div class="stat-sub">All branches</div>
+          <div class="stat-icon">🧾</div>
+        </div>
+
+        <div class="stat-card info">
+          <div class="stat-label">Net Profit</div>
+          <div class="stat-value" style="font-size:1.25rem;">${peso(totalNetProfit)}</div>
+          <div class="stat-sub">Profit after expenses</div>
+          <div class="stat-icon">📊</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">On Hand Units</div>
+          <div class="stat-value">${totalUnits}</div>
+          <div class="stat-sub">Available inventory</div>
+          <div class="stat-icon">📦</div>
+        </div>
       `;
-      document.getElementById('summaryBody').innerHTML = summary.map(b=>`
+
+      if (!summary.length) {
+        document.getElementById('summaryBody').innerHTML = `
+          <tr>
+            <td colspan="13">
+              <div class="empty-state">
+                <div class="emoji">📊</div>
+                <p>No branch summary available.</p>
+              </div>
+            </td>
+          </tr>
+        `;
+        document.getElementById('summaryFoot').innerHTML = '';
+        return;
+      }
+
+      document.getElementById('summaryBody').innerHTML = summary.map(b => `
         <tr>
           <td><b>${b.branch}</b></td>
-          <td>${peso(b.cash)}</td>
-          <td>${peso(b.expenses)}</td>
-          <td style="color:${b.remainder>=0?'var(--success)':'var(--danger)'}"><b>${peso(b.remainder)}</b></td>
-          <td>${peso(b.onHandCash)}</td>
+
+          <td>${peso(b.paymentSummary.Cash || 0)}</td>
+          <td>${peso(b.paymentSummary['Bank Transfer'] || 0)}</td>
+          <td>${peso(b.paymentSummary['Credit Card'] || 0)}</td>
+          <td>${peso(b.paymentSummary.GGives || 0)}</td>
+          <td>${peso(b.paymentSummary.BillEase || 0)}</td>
+          <td>${peso(b.paymentSummary.SPayLater || 0)}</td>
+          <td>${peso(b.paymentSummary.Skyro || 0)}</td>
+
+          <td><b>${peso(b.totalSales)}</b></td>
+          <td><span style="color:var(--danger)">${peso(b.expenses)}</span></td>
+
+          <td style="color:${b.netProfit >= 0 ? 'var(--success)' : 'var(--danger)'}">
+            <b>${peso(b.netProfit)}</b>
+          </td>
+
+          <td><b>${peso(b.onHandCash)}</b></td>
           <td><span class="badge badge-info">${b.onHandUnits} units</span></td>
-        </tr>`).join('');
-      document.getElementById('summaryFoot').innerHTML = `<td>Grand Total</td><td>${peso(totCash)}</td><td>${peso(totExp)}</td><td>${peso(totRem)}</td><td>${peso(totOH)}</td><td>${totUnits} units</td>`;
-    } catch(e) { showError('summaryBody', 6, 'Failed to load: '+e.message); }
+        </tr>
+      `).join('');
+
+      document.getElementById('summaryFoot').innerHTML = `
+        <td><b>Grand Total</b></td>
+
+        <td>${peso(sumBy(summary, b => b.paymentSummary.Cash))}</td>
+        <td>${peso(sumBy(summary, b => b.paymentSummary['Bank Transfer']))}</td>
+        <td>${peso(sumBy(summary, b => b.paymentSummary['Credit Card']))}</td>
+        <td>${peso(sumBy(summary, b => b.paymentSummary.GGives))}</td>
+        <td>${peso(sumBy(summary, b => b.paymentSummary.BillEase))}</td>
+        <td>${peso(sumBy(summary, b => b.paymentSummary.SPayLater))}</td>
+        <td>${peso(sumBy(summary, b => b.paymentSummary.Skyro))}</td>
+
+        <td><b>${peso(totalSales)}</b></td>
+        <td>${peso(totalExpenses)}</td>
+        <td><b>${peso(totalNetProfit)}</b></td>
+        <td><b>${peso(sumBy(summary, b => b.onHandCash))}</b></td>
+        <td>${totalUnits} units</td>
+      `;
+    } catch (e) {
+      showError('summaryBody', 13, 'Failed to load: ' + e.message);
+    }
   }
 
   async function renderOnHand() {
-    const from=document.getElementById('ohFrom').value;
-    const to=document.getElementById('ohTo').value;
+    const from = document.getElementById('ohFrom').value;
+    const to = document.getElementById('ohTo').value;
+
     try {
-      const summary = await getBranchSummary(from,to);
-      const totOH=summary.reduce((s,b)=>s+b.onHandCash,0);
-      const lines=summary.map(b=>`<b>${b.branch}:</b> ${peso(b.onHandCash)}`).join(' &nbsp;|&nbsp; ');
-      document.getElementById('ohResult').innerHTML = lines + `<br><b>Total On Hand Cash:</b> <b style="color:var(--accent)">${peso(totOH)}</b>`;
-    } catch(e) { document.getElementById('ohResult').innerHTML=`<span style="color:var(--danger)">Error: ${e.message}</span>`; }
+      const summary = await getBranchSummary(from, to);
+      const totalOnHandCash = sumBy(summary, b => b.onHandCash);
+
+      const lines = summary.map(b => `
+        <b>${b.branch}:</b> ${peso(b.onHandCash)}
+      `).join(' &nbsp;|&nbsp; ');
+
+      document.getElementById('ohResult').innerHTML = `
+        ${lines}
+        <br>
+        <b>Total On Hand Cash:</b>
+        <b style="color:var(--accent)">${peso(totalOnHandCash)}</b>
+        <br>
+        <span style="font-size:.75rem;color:var(--muted);">
+          Cash on hand counts Cash payments only, minus expenses.
+        </span>
+      `;
+    } catch (e) {
+      document.getElementById('ohResult').innerHTML = `
+        <span style="color:var(--danger)">Error: ${e.message}</span>
+      `;
+    }
   }
 
   async function renderMonthly() {
     showLoading('monthlyBody', 8);
-    try {
-      const branch=document.getElementById('monthBranch').value;
 
-      // Fetch sales and expenses in parallel
+    try {
+      const branch = document.getElementById('monthBranch').value;
+
       const [sales, expenses] = await Promise.all([
-        getSales({ branch: branch||undefined }),
-        getExpenses({ branch: branch||undefined })
+        getSales({ branch: branch || undefined }),
+        getExpenses({ branch: branch || undefined })
       ]);
 
-      // Group sales by month + branch
-      const groups={};
-      sales.forEach(s=>{
-        const month=s.date?s.date.substring(0,7):'Unknown';
-        const key=`${month}__${s.branch}`;
-        if (!groups[key]) groups[key]={month,branch:s.branch,revenue:0,capital:0,grossProfit:0,expenses:0,netProfit:0,units:0};
-        groups[key].revenue+=parseFloat(s.total_price)||0;
-        groups[key].capital+=(parseFloat(s.capital_per_unit)||0)*(parseInt(s.quantity_sold)||0);
-        groups[key].grossProfit+=parseFloat(s.profit)||0;
-        groups[key].units+=parseInt(s.quantity_sold)||0;
+      const groups = {};
+
+      sales.forEach(s => {
+        const month = s.date ? s.date.substring(0, 7) : 'Unknown';
+        const key = `${month}__${s.branch}`;
+
+        if (!groups[key]) {
+          groups[key] = {
+            month,
+            branch: s.branch,
+            revenue: 0,
+            capital: 0,
+            grossProfit: 0,
+            expenses: 0,
+            netProfit: 0,
+            units: 0,
+          };
+        }
+
+        const quantity = parseInt(s.quantity_sold) || 0;
+        const capitalPerUnit = parseFloat(s.capital_per_unit) || 0;
+
+        groups[key].revenue += parseFloat(s.total_price) || 0;
+        groups[key].capital += capitalPerUnit * quantity;
+        groups[key].grossProfit += parseFloat(s.profit) || 0;
+        groups[key].units += quantity;
       });
 
-      // Add expenses per month + branch
-      expenses.forEach(e=>{
-        const month=e.date?e.date.substring(0,7):'Unknown';
-        const key=`${month}__${e.branch}`;
-        if (!groups[key]) groups[key]={month,branch:e.branch,revenue:0,capital:0,grossProfit:0,expenses:0,netProfit:0,units:0};
-        groups[key].expenses+=parseFloat(e.amount)||0;
+      expenses.forEach(e => {
+        const month = e.date ? e.date.substring(0, 7) : 'Unknown';
+        const key = `${month}__${e.branch}`;
+
+        if (!groups[key]) {
+          groups[key] = {
+            month,
+            branch: e.branch,
+            revenue: 0,
+            capital: 0,
+            grossProfit: 0,
+            expenses: 0,
+            netProfit: 0,
+            units: 0,
+          };
+        }
+
+        groups[key].expenses += parseFloat(e.amount) || 0;
       });
 
-      // Compute net profit = gross profit - expenses
-      Object.values(groups).forEach(r=>{
-        r.netProfit = r.grossProfit - r.expenses;
+      Object.values(groups).forEach(row => {
+        row.netProfit = row.grossProfit - row.expenses;
       });
 
-      const rows=Object.values(groups).sort((a,b)=>b.month.localeCompare(a.month)||a.branch.localeCompare(b.branch));
-      if (!rows.length) { document.getElementById('monthlyBody').innerHTML=`<tr><td colspan="8"><div class="empty-state"><div class="emoji">📅</div><p>No data available.</p></div></td></tr>`; return; }
-      document.getElementById('monthlyBody').innerHTML=rows.map(r=>`
+      const rows = Object.values(groups).sort((a, b) => {
+        return b.month.localeCompare(a.month) || a.branch.localeCompare(b.branch);
+      });
+
+      if (!rows.length) {
+        document.getElementById('monthlyBody').innerHTML = `
+          <tr>
+            <td colspan="8">
+              <div class="empty-state">
+                <div class="emoji">📅</div>
+                <p>No data available.</p>
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      document.getElementById('monthlyBody').innerHTML = rows.map(r => `
         <tr>
           <td><b>${r.month}</b></td>
           <td>${r.branch}</td>
           <td>${peso(r.revenue)}</td>
           <td>${peso(r.capital)}</td>
           <td><span style="color:var(--danger)">${peso(r.expenses)}</span></td>
-          <td><span style="color:${r.grossProfit>=0?'var(--success)':'var(--danger)'}"><b>${peso(r.grossProfit)}</b></span></td>
-          <td><span style="color:${r.netProfit>=0?'var(--success)':'var(--danger)'}"><b>${peso(r.netProfit)}</b></span></td>
+
+          <td>
+            <span style="color:${r.grossProfit >= 0 ? 'var(--success)' : 'var(--danger)'}">
+              <b>${peso(r.grossProfit)}</b>
+            </span>
+          </td>
+
+          <td>
+            <span style="color:${r.netProfit >= 0 ? 'var(--success)' : 'var(--danger)'}">
+              <b>${peso(r.netProfit)}</b>
+            </span>
+          </td>
+
           <td>${r.units}</td>
-        </tr>`).join('');
-    } catch(e) { showError('monthlyBody', 8, 'Failed to load: '+e.message); }
+        </tr>
+      `).join('');
+    } catch (e) {
+      showError('monthlyBody', 8, 'Failed to load: ' + e.message);
+    }
   }
 
-  renderSummary(); renderOnHand(); renderMonthly();
+  renderSummary();
+  renderOnHand();
+  renderMonthly();
 </script>
 </body>
 </html>

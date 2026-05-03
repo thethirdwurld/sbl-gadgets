@@ -490,7 +490,7 @@
     showLoading('inventoryTable', 14);
 
     try {
-      allItems = await getInventory();
+      allItems = (await getInventory()).filter(item => item.sold !== true && (parseInt(item.quantity) || 0) > 0);
 
       const type = document.getElementById('filterType').value;
       const branch = document.getElementById('filterBranch').value;
@@ -681,62 +681,70 @@
     }
   }
 
-  async function submitEdit() {
-    const id = getValue('edit_id');
+async function submitEdit() {
+  const id = getValue('edit_id');
 
-    const updates = {
-      itemName: getValue('edit_itemName'),
-      type: getValue('edit_type'),
-      capacity: getValue('edit_capacity'),
-      color: getValue('edit_color'),
-      branch: getValue('edit_branch'),
-      quantity: getValue('edit_quantity'),
-      condition: getValue('edit_condition'),
-      iosVersion: getValue('edit_iosVersion'),
-      batteryHealth: getValue('edit_batteryHealth'),
-      imei1: getValue('edit_imei1'),
-      imei2: getValue('edit_imei2'),
-      capital: getValue('edit_capital'),
-      price: getValue('edit_price'),
-    };
-
-    const err = document.getElementById('editError');
-
-    if (!updates.itemName || !updates.type || !updates.branch || updates.quantity === '') {
-      err.textContent = 'Required fields missing.';
-      err.style.display = 'block';
-      return;
-    }
-
-    if (!validateImei(updates.imei1)) {
-      err.textContent = 'IMEI 1 must be exactly 15 digits.';
-      err.style.display = 'block';
-      return;
-    }
-
-    if (!validateImei(updates.imei2)) {
-      err.textContent = 'IMEI 2 must be exactly 15 digits.';
-      err.style.display = 'block';
-      return;
-    }
-
-    const btn = document.getElementById('editBtn');
-    btn.textContent = 'Saving...';
-    btn.disabled = true;
-
-    try {
-      await updateItem(id, updates);
-      closeModal('editModal');
-      await renderInventory();
-    } catch (e) {
-      console.error(e);
-      err.textContent = 'Error: ' + e.message;
-      err.style.display = 'block';
-    } finally {
-      btn.textContent = 'Update Item';
-      btn.disabled = false;
-    }
+  if (!id) {
+    alert('Missing item ID. Please close and reopen the edit modal.');
+    return;
   }
+
+  const updates = {
+    itemName: getValue('edit_itemName'),
+    type: getValue('edit_type'),
+    capacity: getValue('edit_capacity'),
+    color: getValue('edit_color'),
+    branch: getValue('edit_branch'),
+    quantity: getValue('edit_quantity'),
+    condition: getValue('edit_condition'),
+    iosVersion: getValue('edit_iosVersion'),
+    batteryHealth: getValue('edit_batteryHealth'),
+    imei1: getValue('edit_imei1'),
+    imei2: getValue('edit_imei2'),
+    capital: getValue('edit_capital'),
+    price: getValue('edit_price'),
+  };
+
+  const err = document.getElementById('editError');
+
+  err.style.display = 'none';
+
+  if (!updates.itemName || !updates.type || !updates.branch || updates.quantity === '') {
+    err.textContent = 'Required fields missing.';
+    err.style.display = 'block';
+    return;
+  }
+
+  if (!validateImei(updates.imei1)) {
+    err.textContent = 'IMEI 1 must be exactly 15 digits.';
+    err.style.display = 'block';
+    return;
+  }
+
+  if (!validateImei(updates.imei2)) {
+    err.textContent = 'IMEI 2 must be exactly 15 digits.';
+    err.style.display = 'block';
+    return;
+  }
+
+  const btn = document.getElementById('editBtn');
+
+  btn.textContent = 'Saving...';
+  btn.disabled = true;
+
+  try {
+    await updateItem(id, updates);
+    closeModal('editModal');
+    await renderInventory();
+  } catch (e) {
+    console.error(e);
+    err.textContent = 'Error: ' + e.message;
+    err.style.display = 'block';
+  } finally {
+    btn.textContent = 'Update Item';
+    btn.disabled = false;
+  }
+}
 
   function openDelete(id, name) {
     setValue('deleteItemId', id);
@@ -868,12 +876,19 @@
   });
 
   document.getElementById('inventoryTable').addEventListener('click', function(e) {
-    const editBtn = e.target.closest('.edit-btn');
-    const deleteBtn = e.target.closest('.delete-btn');
+  const editBtn = e.target.closest('.edit-btn');
+  const deleteBtn = e.target.closest('.delete-btn');
 
-    if (editBtn) openEdit(editBtn.dataset.id);
-    if (deleteBtn) openDelete(deleteBtn.dataset.id, deleteBtn.dataset.name);
-  });
+  if (editBtn) {
+    e.preventDefault();
+    openEdit(editBtn.dataset.id);
+  }
+
+  if (deleteBtn) {
+    e.preventDefault();
+    openDelete(deleteBtn.dataset.id, deleteBtn.dataset.name);
+  }
+});
 
   renderInventory();
 </script>
