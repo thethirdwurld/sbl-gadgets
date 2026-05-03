@@ -276,6 +276,28 @@ async function deleteSale(id) {
   const sale = rows && rows[0] ? rows[0] : null;
 
   if (sale) {
+    if (sale.unit_id) {
+      await sbPatch('inventory_units', sale.unit_id, {
+        status: 'available',
+        sold_date: null,
+      });
+
+      if (sale.item_name && sale.branch) {
+        const products = await sbGet(
+          'inventory_products',
+          `item_name=eq.${encodeURIComponent(sale.item_name)}&branch=eq.${encodeURIComponent(sale.branch)}`
+        );
+
+        const product = products && products[0];
+
+        if (product) {
+          await sbPatch('inventory_products', product.id, {
+            quantity: (parseInt(product.quantity) || 0) + 1,
+          });
+        }
+      }
+    }
+
     await restoreInventoryFromSale(sale);
   }
 

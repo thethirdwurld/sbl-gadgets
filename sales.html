@@ -356,19 +356,23 @@ async function submitSale() {
   const profit = price - capital;
 
   try {
-    await sbPost('sales', {
-      date,
-      branch,
-      item_name: product.item_name,
-      item_capacity: product.capacity,
-      quantity_sold: 1,
-      price_per_unit: price,
-      total_price: price,
-      capital_per_unit: capital,
-      profit,
-      payment_method: paymentMethod,
-      imei: unitId,
-    });
+const unitRows = await sbFetch(`inventory_units?id=eq.${unitId}`);
+const unit = unitRows && unitRows[0];
+
+await sbPost('sales', {
+  date,
+  branch,
+  item_name: product.item_name,
+  item_capacity: product.capacity,
+  quantity_sold: 1,
+  price_per_unit: price,
+  total_price: price,
+  capital_per_unit: capital,
+  profit,
+  payment_method: paymentMethod,
+  imei: unit?.imei1 || unit?.imei2 || null,
+  unit_id: unitId,
+});
 
     await markUnitSold(unitId);
     await decreaseProductQuantity(productId);
