@@ -182,7 +182,13 @@ async function updateItem(id, item) {
     sold_date: current?.sold_date || null,
   });
 
-  return rows && rows[0] ? rows[0] : null;
+  const updatedInventory = rows && rows[0] ? rows[0] : null;
+
+  if (updatedInventory) {
+    await syncInventoryEditToProductTables(id, item, updatedInventory);
+  }
+
+  return updatedInventory;
 }
 
 async function deleteItem(id) {
@@ -531,4 +537,39 @@ async function decreaseProductQuantity(productId) {
 function normalizeSourceInventoryId(sourceId) {
   if (!sourceId) return null;
   return String(sourceId).replace(/-\d+$/, '');
+}
+
+async function syncInventoryEditToProductTables(inventoryId, item, updatedInventory) {
+  const unitRows = await sbFetch(`inventory_units?source_inventory_id=eq.${inventoryId}`);
+  const unit = unitRows && unitRows[0];
+
+  if (!unit) return;
+
+  await sbPatch('inventory_units', unit.id, {
+    branch: item.branch,
+    item_name: item.itemName,
+    capacity: item.capacity || null,
+    color: item.color || null,
+    capital: parseFloat(item.capital) || 0,
+    price: parseFloat(item.price) || 0,
+    imei1: item.imei1 || null,
+    imei2: item.imei2 || null,
+    status: updatedInventory.sold === true ? 'sold' : 'available',
+    sold_date: updatedInventory.sold_date || null,
+  });
+
+  if (unit.product_id) {
+    await sbPatch('inventory_products', unit.product_id, {
+      item_name: item.itemName,
+      type: item.type,
+      capacity: item.capacity || null,
+      color: item.color || null,
+      branch: item.branch,
+      condition: item.condition || null,
+      ios_version: item.iosVersion || null,
+      battery_health: item.batteryHealth || null,
+      capital: parseFloat(item.capital) || 0,
+      price: parseFloat(item.price) || 0,
+    });
+  }
 }
