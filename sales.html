@@ -268,44 +268,41 @@ async function updateItemDropdown() {
 
   if (!branch) return;
 
-  const products = await getProducts(branch);
+  const inventory = await getInventory();
 
-  const available = products.filter(p => (p.quantity || 0) > 0);
+  const available = inventory.filter(item =>
+    item.branch === branch &&
+    item.sold !== true &&
+    (parseInt(item.quantity) || 0) > 0
+  );
 
   document.getElementById('s_item').innerHTML =
-    '<option value="">-- Select Product --</option>' +
-    available.map(p => `
+    '<option value="">-- Select Unit --</option>' +
+    available.map(item => `
       <option
-        value="${p.id}"
-        data-name="${p.item_name}"
-        data-cap="${p.capital}"
-        data-price="${p.price}"
+        value="${item.id}"
+        data-price="${item.price || 0}"
+        data-capital="${item.capital || 0}"
+        data-imei="${item.imei1 || item.imei2 || ''}"
       >
-        ${p.item_name} (${p.capacity || 'N/A'}) — ${p.quantity} pcs
+        ${item.item_name}
+        ${item.capacity ? `(${item.capacity})` : ''}
+        - ${item.color || ''}
+        - IMEI: ${item.imei1 || item.imei2 || 'N/A'}
       </option>
     `).join('');
+
+  onItemChange();
 }
 
-async function onItemChange() {
-  const productId = document.getElementById('s_item').value;
-
-  if (!productId) return;
-
-  const units = await getAvailableUnitsByProduct(productId);
-  const imeiDropdown = document.getElementById('s_imei');
-
-  imeiDropdown.innerHTML =
-    '<option value="">-- Select IMEI --</option>' +
-    units.map(u => `
-      <option value="${String(u.id).trim()}">
-        ${u.imei1 || u.imei2 || 'No IMEI'}
-      </option>
-    `).join('');
-
-  document.getElementById('imeiGroup').style.display = 'block';
-
+function onItemChange() {
   const opt = document.getElementById('s_item').selectedOptions[0];
-  document.getElementById('s_price').value = opt?.dataset.price || '';
+
+  if (!opt) return;
+
+  document.getElementById('s_price').value =
+    opt.dataset.price || '';
+
   calcSaleTotal();
 }
 
@@ -332,56 +329,54 @@ async function onItemChange() {
 async function submitSale() {
   const date = document.getElementById('s_date').value;
   const branch = document.getElementById('s_branch').value;
-  const productId = document.getElementById('s_item').value;
-  const unitId = document.getElementById('s_imei').value.trim();
-  const price = parseFloat(document.getElementById('s_price').value) || 0;
+  const inventoryId = document.getElementById('s_item').value;
   const paymentMethod = document.getElementById('s_payment_method').value;
+  const price = parseFloat(document.getElementById('s_price').value) || 0;
 
   const err = document.getElementById('saleError');
   err.style.display = 'none';
 
-  if (!date || !branch || !productId || !unitId || price <= 0) {
+  if (!date || !branch || !inventoryId || price <= 0) {
     err.textContent = 'Complete all fields.';
     err.style.display = 'block';
     return;
   }
 
-  const productRows = await sbFetch(`inventory_products?id=eq.${productId}`);
-  const product = productRows && productRows[0];
-
-  if (!product) {
-    err.textContent = 'Product not found.';
-    err.style.display = 'block';
-    return;
-  }
-
-  const capital = parseFloat(product.capital) || 0;
-  const profit = price - capital;
-
   try {
-const unitRows = await sbFetch(`inventory_units?id=eq.${unitId}`);
-const unit = unitRows && unitRows[0];
+    const item = await getItemById(inventoryId);
 
-await sbPost('sales', {
-  date,
-  branch,
-  item_name: product.item_name,
-  item_capacity: product.capacity,
-  quantity_sold: 1,
-  price_per_unit: price,
-  total_price: price,
-  capital_per_unit: capital,
-  profit,
-  payment_method: paymentMethod,
-  imei: unit?.imei1 || unit?.imei2 || null,
-  unit_id: unitId,
-});
+    if (!item) {
+      throw new Error('Inventory item not found.');
+    }
 
-    await markUnitSold(unitId);
-    await decreaseProductQuantity(productId);
+    const capital = parseFloat(item.capital) || 0;
+    const profit = price - capital;
+
+    await sbPost('sales', {
+      date,
+      branch,
+      item_name: item.item_name,
+      item_capacity: item.capacity,
+      quantity_sold: 1,
+      price_per_unit: price,
+      total_price: price,
+      capital_per_unit: capital,
+      profit,
+      payment_method: paymentMethod,
+      imei: item.imei1 || item.imei2 || null,
+      inventory_id: item.id
+    });
+
+    await sbPatch('inventory', item.id, {
+      sold: true,
+      sold_date: today(),
+      quantity: 0
+    });
 
     closeModal('addSaleModal');
+
     await renderSales();
+
   } catch (e) {
     err.textContent = e.message;
     err.style.display = 'block';

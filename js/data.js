@@ -281,35 +281,12 @@ async function deleteSale(id) {
   const rows = await sbFetch(`sales?id=eq.${id}`);
   const sale = rows && rows[0] ? rows[0] : null;
 
-  if (sale && sale.unit_id) {
-    const unitRows = await sbFetch(`inventory_units?id=eq.${sale.unit_id}`);
-    const unit = unitRows && unitRows[0];
-
-    await sbPatch('inventory_units', sale.unit_id, {
-      status: 'available',
+  if (sale && sale.inventory_id) {
+    await sbPatch('inventory', sale.inventory_id, {
+      sold: false,
       sold_date: null,
+      quantity: 1
     });
-
-    if (unit && unit.product_id) {
-      const productRows = await sbFetch(`inventory_products?id=eq.${unit.product_id}`);
-      const product = productRows && productRows[0];
-
-      if (product) {
-        await sbPatch('inventory_products', product.id, {
-          quantity: (parseInt(product.quantity) || 0) + 1,
-        });
-      }
-    }
-
-    if (unit && unit.source_inventory_id) {
-      const inventoryId = normalizeSourceInventoryId(unit.source_inventory_id);
-
-      await sbPatch('inventory', inventoryId, {
-        quantity: 1,
-        sold: false,
-        sold_date: null,
-      });
-    }
   }
 
   return sbDelete('sales', id);
