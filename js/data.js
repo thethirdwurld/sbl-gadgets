@@ -2,7 +2,7 @@
 const SUPABASE_URL = 'https://xfbmpihowvdrfgvkwhus.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_U0Ja05cQBJlZcCafs-Zh0Q_S5D96_nf';
 
-const BRANCHES = ['Cubao', 'Monumento', 'NS'];
+const BRANCHES = ['Cubao', 'Monumento', 'NS', 'Office', 'Tarlac'];
 const TYPES = ['Android', 'iPad', 'iPhone', 'Laptop'];
 const CAPACITIES = ['128GB','256GB','512GB','1TB'];
 const CONDITIONS = ['Brand New', 'Like New', 'Good', 'Fair', 'Refurbished'];
