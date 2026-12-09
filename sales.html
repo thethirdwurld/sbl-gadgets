@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>SBL Gadgets – Sales</title>
+<title>Sales</title>
 <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="css/style.css"/>
 </head>
@@ -274,7 +274,7 @@
     document.getElementById('s_branch').value = '';
     document.getElementById('s_imei').value = '';
     availableUnits = [];
-    document.getElementById('s_item').innerHTML = '<option value="">Select branch first</option>';
+    document.getElementById('s_item').innerHTML = '<option value="">Select Branch</option>';
     document.getElementById('s_capital').value = '';
     document.getElementById('s_price').value = '';
     document.getElementById('s_payment_method').value = 'Cash';
@@ -291,7 +291,7 @@
     document.getElementById('s_capital').value = '';
     document.getElementById('s_price').value = '';
     document.getElementById('saleSummary').textContent = 'Select a unit to see capital and profit.';
-    document.getElementById('s_item').innerHTML = `<option value="">${branch ? 'Loading...' : 'Select branch first'}</option>`;
+    document.getElementById('s_item').innerHTML = `<option value="">${branch ? 'Loading...' : 'Select Branch'}</option>`;
     if (!branch) return;
 
     const inventory = await getInventory({ branch });
