@@ -2,7 +2,15 @@
 const SUPABASE_URL = 'https://xfbmpihowvdrfgvkwhus.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_U0Ja05cQBJlZcCafs-Zh0Q_S5D96_nf';
 
-const BRANCHES = ['Cubao', 'Gadget Master', 'Monumento', 'NS', 'Office', 'Tarlac'];
+const BACKJOB = 'Backjob';
+const SELLING_BRANCHES = ['Cubao', 'Dau', 'Gadget Master', 'Monumento', 'NS', 'Office', 'Tarlac'];
+const BRANCHES = [...SELLING_BRANCHES, BACKJOB];
+
+// Fills every <select data-branches="all|selling"> on the page
+document.querySelectorAll('select[data-branches]').forEach(sel => {
+  const list = sel.dataset.branches === 'all' ? BRANCHES : SELLING_BRANCHES;
+  list.forEach(b => sel.add(new Option(b, b)));
+});
 const TYPES = ['Android', 'iPad', 'iPhone', 'Laptop'];
 const CAPACITIES = ['128GB','256GB','512GB','1TB'];
 const CONDITIONS = ['Brand New', 'Like New', 'Good', 'Fair', 'Refurbished'];
@@ -364,7 +372,7 @@ async function getBranchSummary(dateFrom, dateTo) {
     getInventory(),
   ]);
 
-  return BRANCHES.map(branch => {
+  return SELLING_BRANCHES.map(branch => {
     const bSales = allSales.filter(s => s.branch === branch);
     const bExp = allExp.filter(e => e.branch === branch);
 
@@ -548,5 +556,28 @@ async function syncInventoryEditToProductTables(inventoryId, item, updatedInvent
       capital: parseFloat(item.capital) || 0,
       price: parseFloat(item.price) || 0,
     });
+  }
+}
+
+// ==================== UNIT MOVES (branch / backjob) ====================
+async function getUnitMoves() {
+  return sbGet('unit_moves');
+}
+
+async function moveUnit(item, toBranch, note) {
+  // Log first: if logging fails, the unit stays where it is
+  const rows = await sbPost('unit_moves', {
+    inventory_id: String(item.id),
+    item_name: item.item_name,
+    imei: item.imei1 || item.imei2 || null,
+    from_branch: item.branch,
+    to_branch: toBranch,
+    note: note || null,
+  });
+  try {
+    await sbPatch('inventory', item.id, { branch: toBranch });
+  } catch (e) {
+    await sbDelete('unit_moves', rows[0].id);
+    throw e;
   }
 }

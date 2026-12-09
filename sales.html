@@ -27,15 +27,7 @@
       <div class="search-row">
         <div class="form-group">
           <label>Branch</label>
-          <select id="filterBranch" onchange="renderSales()">
-            <option value="">All Branches</option>
-            <option>Cubao</option>
-            <option>Gadget Master</option>
-            <option>Monumento</option>
-            <option>NS</option>
-            <option>Office</option>
-            <option>Tarlac</option>
-          </select>
+          <select id="filterBranch" onchange="renderSales()" data-branches="selling"><option value="">All Branches</option></select>
         </div>
 
         <div class="form-group">
@@ -103,20 +95,13 @@
 
         <div class="form-group">
           <label>Branch *</label>
-          <select id="s_branch" onchange="updateItemDropdown()">
-            <option value="">Select Branch</option>
-            <option>Cubao</option>
-            <option>Gadget Master</option>
-            <option>Monumento</option>
-            <option>NS</option>
-            <option>Office</option>
-            <option>Tarlac</option>
-          </select>
+          <select id="s_branch" onchange="updateItemDropdown()" data-branches="selling"><option value="">Select Branch</option></select>
         </div>
       </div>
 
       <div class="form-group">
         <label>Unit / IMEI *</label>
+        <input type="search" id="s_imei" inputmode="numeric" placeholder="Type or scan IMEI" oninput="filterUnits()" autocomplete="off" style="margin-bottom:6px;"/>
         <select id="s_item" onchange="onItemChange()">
           <option value="">Select branch first</option>
         </select>
@@ -177,14 +162,7 @@
 
         <div class="form-group">
           <label>Branch</label>
-          <select id="edit_sale_branch">
-            <option>Cubao</option>
-            <option>Gadget Master</option>
-            <option>Monumento</option>
-            <option>NS</option>
-            <option>Office</option>
-            <option>Tarlac</option>
-          </select>
+          <select id="edit_sale_branch" data-branches="selling"></select>
         </div>
       </div>
 
@@ -255,6 +233,31 @@
   updateThemeBtn();
 
   let salesCache = [];
+  let availableUnits = [];
+
+  function filterUnits() {
+    const kw = document.getElementById('s_imei').value.replace(/\s/g, '');
+    const select = document.getElementById('s_item');
+    const previous = select.value;
+    const matches = availableUnits.filter(i =>
+      !kw || String(i.imei1 || '').includes(kw) || String(i.imei2 || '').includes(kw));
+
+    select.innerHTML = `<option value="">${matches.length ? '-- Select Unit --' : 'No unit with that IMEI in this branch'}</option>` +
+      matches.map(item => `
+        <option value="${item.id}" data-price="${item.price || 0}" data-capital="${item.capital || 0}">
+          ${item.item_name || 'Unnamed Item'} ${item.capacity ? `(${item.capacity})` : ''} ${item.color ? `- ${item.color}` : ''}
+          - IMEI: ${[item.imei1, item.imei2].filter(Boolean).join(' / ') || 'N/A'}
+        </option>`).join('');
+
+    // Auto-select a single IMEI match; keep an already chosen unit (and its edited price)
+    if (kw && matches.length === 1) select.value = matches[0].id;
+    else if (matches.some(i => String(i.id) === previous)) select.value = previous;
+
+    if (select.value !== previous) {
+      onItemChange();
+      if (!select.value) document.getElementById('saleSummary').textContent = 'Select a unit to see capital and profit.';
+    }
+  }
 
   function openModal(id) {
     document.getElementById(id).classList.add('open');
@@ -267,6 +270,8 @@
   async function openAddSale() {
     document.getElementById('s_date').value = today();
     document.getElementById('s_branch').value = '';
+    document.getElementById('s_imei').value = '';
+    availableUnits = [];
     document.getElementById('s_item').innerHTML = '<option value="">Select branch first</option>';
     document.getElementById('s_capital').value = '';
     document.getElementById('s_price').value = '';
@@ -280,38 +285,18 @@
   async function updateItemDropdown() {
     const branch = document.getElementById('s_branch').value;
 
-    if (!branch) {
-      document.getElementById('s_item').innerHTML = '<option value="">Select branch first</option>';
-      return;
-    }
-
-    const inventory = await getInventory();
-
-    const available = inventory.filter(item =>
-      item.branch === branch &&
-      item.sold !== true &&
-      (parseInt(item.quantity) || 0) > 0
-    );
-
-    document.getElementById('s_item').innerHTML =
-      '<option value="">-- Select Unit --</option>' +
-      available.map(item => `
-        <option
-          value="${item.id}"
-          data-price="${item.price || 0}"
-          data-capital="${item.capital || 0}"
-          data-imei="${item.imei1 || item.imei2 || ''}"
-        >
-          ${item.item_name || 'Unnamed Item'}
-          ${item.capacity ? `(${item.capacity})` : ''}
-          ${item.color ? `- ${item.color}` : ''}
-          - IMEI: ${item.imei1 || item.imei2 || 'N/A'}
-        </option>
-      `).join('');
-
+    availableUnits = [];
     document.getElementById('s_capital').value = '';
     document.getElementById('s_price').value = '';
-    document.getElementById('saleSummary').innerHTML = 'Select a unit to see capital and profit.';
+    document.getElementById('saleSummary').textContent = 'Select a unit to see capital and profit.';
+    document.getElementById('s_item').innerHTML = `<option value="">${branch ? 'Loading...' : 'Select branch first'}</option>`;
+    if (!branch) return;
+
+    const inventory = await getInventory({ branch });
+    if (document.getElementById('s_branch').value !== branch) return;
+
+    availableUnits = inventory.filter(item => (parseInt(item.quantity) || 0) > 0);
+    filterUnits();
   }
 
   function onItemChange() {
@@ -373,6 +358,10 @@
 
       if (item.sold === true || (parseInt(item.quantity) || 0) <= 0) {
         throw new Error('This item is no longer available.');
+      }
+
+      if (item.branch !== branch) {
+        throw new Error(`This unit is now in ${item.branch}. Select the branch again.`);
       }
 
       const capital = parseFloat(item.capital) || 0;

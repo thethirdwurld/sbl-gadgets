@@ -41,15 +41,7 @@
 
         <div class="form-group">
           <label>Branch</label>
-          <select id="filterBranch" onchange="renderInventory()">
-            <option value="">All Branches</option>
-            <option>Cubao</option>
-            <option>Gadget Master</option>
-            <option>Monumento</option>
-            <option>NS</option>
-            <option>Office</option>
-            <option>Tarlac</option>
-          </select>
+          <select id="filterBranch" onchange="renderInventory()" data-branches="all"><option value="">All Branches</option></select>
         </div>
 
         <div class="form-group" style="flex:2;min-width:160px;">
@@ -142,15 +134,7 @@
       <div class="form-row">
         <div class="form-group">
           <label>Branch *</label>
-          <select id="add_branch">
-            <option value="">Select Branch</option>
-            <option>Cubao</option>
-            <option>Gadget Master</option>
-            <option>Monumento</option>
-            <option>NS</option>
-            <option>Office</option>
-            <option>Tarlac</option>
-          </select>
+          <select id="add_branch" data-branches="all"><option value="">Select Branch</option></select>
         </div>
 
         <div class="form-group">
@@ -279,15 +263,7 @@
       <div class="form-row">
         <div class="form-group">
           <label>Branch *</label>
-          <select id="edit_branch">
-            <option value="">Select Branch</option>
-            <option>Cubao</option>
-            <option>Gadget Master</option>
-            <option>Monumento</option>
-            <option>NS</option>
-            <option>Office</option>
-            <option>Tarlac</option>
-          </select>
+          <select id="edit_branch" data-branches="all"><option value="">Select Branch</option></select>
         </div>
 
         <div class="form-group">
@@ -403,15 +379,7 @@
 
         <div class="form-group">
           <label>Branch</label>
-          <select id="s_branch">
-            <option value="">All Branches</option>
-            <option>Cubao</option>
-            <option>Gadget Master</option>
-            <option>Monumento</option>
-            <option>NS</option>
-            <option>Office</option>
-            <option>Tarlac</option>
-          </select>
+          <select id="s_branch" data-branches="all"><option value="">All Branches</option></select>
         </div>
       </div>
 
@@ -456,6 +424,26 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="moveModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Move unit</div>
+      <button class="modal-close" onclick="closeModal('moveModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="move_id"/>
+      <p id="move_title" style="font-size:.88rem;"></p>
+      <div class="form-group"><label>Move to</label><select id="move_to"></select></div>
+      <div class="form-group"><label>Reason / note</label><input type="text" id="move_note" placeholder="e.g. screen issue"/></div>
+      <div id="move_history" style="font-size:.78rem;color:var(--muted)"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('moveModal')">Cancel</button>
+      <button class="btn btn-success" id="moveBtn" onclick="confirmMove()">Move unit</button>
+    </div>
+  </div>
+</div>
+
 <script src="js/auth.js"></script>
 <script src="js/data.js"></script>
 <script src="js/sidebar.js"></script>
@@ -490,11 +478,61 @@
     return !imei || /^\d{15}$/.test(imei);
   }
 
+  let moves = [];
+
+  function esc(t) {
+    return String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+
+  function moveLine(m) {
+    const date = new Date(m.created_at).toLocaleDateString('en-PH');
+    return `${date}: ${esc(m.from_branch)} to ${esc(m.to_branch)}${m.note ? ` (${esc(m.note)})` : ''}`;
+  }
+
+  function backjobInfo(id) {
+    const m = moves.find(x => x.inventory_id === String(id) && x.to_branch === BACKJOB);
+    return m ? `<div style="font-size:.72rem;color:var(--muted)">${moveLine(m)}</div>` : '';
+  }
+
+  function openMove(id) {
+    const item = allItems.find(i => String(i.id) === String(id));
+    if (!item) return;
+    setValue('move_id', item.id);
+    setValue('move_note', '');
+    document.getElementById('move_title').textContent =
+      `${item.item_name} (IMEI: ${item.imei1 || item.imei2 || 'N/A'}), now in ${item.branch}, qty ${item.quantity}`;
+    const to = document.getElementById('move_to');
+    to.innerHTML = BRANCHES.filter(b => b !== item.branch).map(b => `<option>${b}</option>`).join('');
+    if (item.branch !== BACKJOB) to.value = BACKJOB;
+    document.getElementById('move_history').innerHTML =
+      moves.filter(m => m.inventory_id === String(item.id)).map(moveLine).join('<br>') || 'No moves recorded yet.';
+    openModal('moveModal');
+  }
+
+  async function confirmMove() {
+    const btn = document.getElementById('moveBtn');
+    btn.disabled = true;
+    try {
+      const item = await getItemById(getValue('move_id'));
+      if (!item || item.sold === true) throw new Error('This unit is no longer available.');
+      await moveUnit(item, getValue('move_to'), getValue('move_note'));
+      closeModal('moveModal');
+      await renderInventory();
+    } catch (e) {
+      alert('Move failed: ' + e.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
   async function renderInventory() {
     showLoading('inventoryTable', 14);
 
     try {
       allItems = (await getInventory()).filter(item => item.sold !== true && (parseInt(item.quantity) || 0) > 0);
+
+      // Inventory still loads if the unit_moves table is not set up yet
+      moves = await getUnitMoves().catch(() => []);
 
       const type = document.getElementById('filterType').value;
       const branch = document.getElementById('filterBranch').value;
@@ -548,7 +586,7 @@
             <td><b>${i.item_name || '—'}</b></td>
             <td>${i.capacity || '—'}</td>
             <td>${i.color || '—'}</td>
-            <td>${i.branch || '—'}</td>
+            <td>${i.branch || '—'}${i.branch === BACKJOB ? backjobInfo(i.id) : ''}</td>
             <td>${qBadge}</td>
             <td>${i.condition || '—'}</td>
             <td>${i.ios_version || '—'}</td>
@@ -558,6 +596,7 @@
             <td>${peso(i.capital)}</td>
             <td>${peso(i.price)}</td>
             <td style="white-space:nowrap;">
+              <button class="btn btn-outline btn-sm" onclick="openMove('${i.id}')">Move</button>
               <button class="btn btn-outline btn-icon btn-sm edit-btn" data-id="${i.id}">✏️</button>
               <button class="btn btn-danger btn-icon btn-sm delete-btn" data-id="${i.id}" data-name="${String(i.item_name || '').replace(/"/g, '&quot;')}">🗑️</button>
             </td>
