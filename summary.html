@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>SBL Gadgets – Branch Summary</title>
+<title>Branch Summary</title>
 <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="css/style.css"/>
 </head>
@@ -103,12 +103,7 @@
         <div class="table-card-header">
           <div class="table-card-title">📅 Monthly Sales Breakdown</div>
 
-          <select id="monthBranch" onchange="renderMonthly()" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--input-bg);color:var(--text);font-family:'Merriweather',serif;font-size:.8rem;">
-            <option value="">All Branches</option>
-            <option>Cubao</option>
-            <option>Monumento</option>
-            <option>NS</option>
-          </select>
+          <select id="monthBranch" onchange="renderMonthly()" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--input-bg);color:var(--text);font-family:'Merriweather',serif;font-size:.8rem;" data-branches="selling"><option value="">All Branches</option></select>
         </div>
 
         <div class="table-wrap">
