@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>SBL Gadgets – Sales</title>
+<title>Sales</title>
 <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="css/style.css"/>
 </head>
@@ -82,7 +82,7 @@
 <div class="modal-overlay" id="addSaleModal">
   <div class="modal">
     <div class="modal-header">
-      <div class="modal-title">💰 Add New Sale</div>
+      <div class="modal-title">Add New Sale</div>
       <button class="modal-close" onclick="closeModal('addSaleModal')">✕</button>
     </div>
 
@@ -101,7 +101,7 @@
 
       <div class="form-group">
         <label>Unit / IMEI *</label>
-        <input type="search" id="s_imei" inputmode="numeric" placeholder="Type or scan IMEI" oninput="filterUnits()" autocomplete="off" style="margin-bottom:6px;"/>
+        <input type="search" id="s_imei" inputmode="numeric" placeholder="Search" oninput="filterUnits()" autocomplete="off" style="margin-bottom:6px;"/>
         <select id="s_item" onchange="onItemChange()">
           <option value="">Select branch first</option>
         </select>
@@ -152,7 +152,7 @@
 <div class="modal-overlay" id="editSaleModal">
   <div class="modal">
     <div class="modal-header">
-      <div class="modal-title">✏️ Edit Sale</div>
+      <div class="modal-title">Edit Sale</div>
       <button class="modal-close" onclick="closeModal('editSaleModal')">✕</button>
     </div>
 
@@ -215,7 +215,7 @@
 <div class="modal-overlay" id="deleteSaleModal">
   <div class="modal" style="max-width:360px;">
     <div class="modal-header">
-      <div class="modal-title">🗑️ Delete Sale</div>
+      <div class="modal-title">Delete Sale</div>
       <button class="modal-close" onclick="closeModal('deleteSaleModal')">✕</button>
     </div>
 
