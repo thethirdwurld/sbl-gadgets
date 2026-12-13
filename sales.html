@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Sales</title>
+<title>SBL Gadgets – Sales</title>
 <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="css/style.css"/>
 </head>
@@ -65,7 +65,7 @@
                 <th>IMEI</th>
                 <th>Payment</th>
                 <th>Capital</th>
-                <th>Sold Price</th>
+                <th>Sale Price</th>
                 <th>Profit</th>
                 <th></th>
               </tr>
@@ -82,7 +82,7 @@
 <div class="modal-overlay" id="addSaleModal">
   <div class="modal">
     <div class="modal-header">
-      <div class="modal-title">Add New Sale</div>
+      <div class="modal-title">💰 Add New Sale</div>
       <button class="modal-close" onclick="closeModal('addSaleModal')">✕</button>
     </div>
 
@@ -101,9 +101,9 @@
 
       <div class="form-group">
         <label>Unit / IMEI *</label>
-        <input type="search" id="s_imei" inputmode="numeric" placeholder="Search IMEI..." oninput="filterUnits()" autocomplete="off" style="margin-bottom:6px;"/>
+        <input type="search" id="s_imei" inputmode="numeric" placeholder="Type or scan IMEI" oninput="filterUnits()" autocomplete="off" style="margin-bottom:6px;"/>
         <select id="s_item" onchange="onItemChange()">
-          <option value="">Select Branch</option>
+          <option value="">Select branch first</option>
         </select>
       </div>
 
@@ -114,7 +114,7 @@
         </div>
 
         <div class="form-group">
-          <label>Sold Price (₱) *</label>
+          <label>Sale Price (₱) *</label>
           <input type="number" id="s_price" min="0" step="0.01" placeholder="0.00" oninput="calcSaleTotal()"/>
         </div>
       </div>
@@ -122,15 +122,19 @@
       <div class="form-group">
         <label>Mode of Payment *</label>
         <select id="s_payment_method">
-          <option>Bank Transfer</option>
-          <option>BillEase</option>
           <option>Cash</option>
+          <option>Bank Transfer</option>
           <option>Credit Card</option>
-          <option>GCash</option>
           <option>GGives</option>
-          <option>Skyro</option>
+          <option>BillEase</option>
           <option>SPayLater</option>
+          <option>Skyro</option>
         </select>
+      </div>
+
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea id="s_notes" rows="2" placeholder="Optional, e.g. customer name, freebies, installment details"></textarea>
       </div>
 
       <div class="calc-result" id="saleSummary">Select a unit to see capital and profit.</div>
@@ -148,7 +152,7 @@
 <div class="modal-overlay" id="editSaleModal">
   <div class="modal">
     <div class="modal-header">
-      <div class="modal-title">Edit Sale</div>
+      <div class="modal-title">✏️ Edit Sale</div>
       <button class="modal-close" onclick="closeModal('editSaleModal')">✕</button>
     </div>
 
@@ -174,7 +178,7 @@
         </div>
 
         <div class="form-group">
-          <label>Sold Price (₱)</label>
+          <label>Sale Price (₱)</label>
           <input type="number" id="edit_sale_price" oninput="calcEditSaleTotal()"/>
         </div>
       </div>
@@ -182,15 +186,19 @@
       <div class="form-group">
         <label>Payment Method</label>
         <select id="edit_sale_payment">
-          <option>Bank Transfer</option>
-          <option>BillEase</option>
           <option>Cash</option>
+          <option>Bank Transfer</option>
           <option>Credit Card</option>
-          <option>GCash</option>
           <option>GGives</option>
-          <option>Skyro</option>
+          <option>BillEase</option>
           <option>SPayLater</option>
+          <option>Skyro</option>
         </select>
+      </div>
+
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea id="edit_sale_notes" rows="2"></textarea>
       </div>
 
       <div class="calc-result" id="editSaleSummary"></div>
@@ -207,7 +215,7 @@
 <div class="modal-overlay" id="deleteSaleModal">
   <div class="modal" style="max-width:360px;">
     <div class="modal-header">
-      <div class="modal-title">Delete Sale</div>
+      <div class="modal-title">🗑️ Delete Sale</div>
       <button class="modal-close" onclick="closeModal('deleteSaleModal')">✕</button>
     </div>
 
@@ -273,8 +281,9 @@
     document.getElementById('s_date').value = today();
     document.getElementById('s_branch').value = '';
     document.getElementById('s_imei').value = '';
+    document.getElementById('s_notes').value = '';
     availableUnits = [];
-    document.getElementById('s_item').innerHTML = '<option value="">Select Branch</option>';
+    document.getElementById('s_item').innerHTML = '<option value="">Select branch first</option>';
     document.getElementById('s_capital').value = '';
     document.getElementById('s_price').value = '';
     document.getElementById('s_payment_method').value = 'Cash';
@@ -291,7 +300,7 @@
     document.getElementById('s_capital').value = '';
     document.getElementById('s_price').value = '';
     document.getElementById('saleSummary').textContent = 'Select a unit to see capital and profit.';
-    document.getElementById('s_item').innerHTML = `<option value="">${branch ? 'Loading...' : 'Select Branch'}</option>`;
+    document.getElementById('s_item').innerHTML = `<option value="">${branch ? 'Loading...' : 'Select branch first'}</option>`;
     if (!branch) return;
 
     const inventory = await getInventory({ branch });
@@ -322,7 +331,7 @@
     const profit = price - capital;
 
     document.getElementById('saleSummary').innerHTML = `
-      <b>Sold Price:</b> ${peso(price)}
+      <b>Sale Price:</b> ${peso(price)}
       &nbsp;|&nbsp;
       <b>Capital:</b> ${peso(capital)}
       &nbsp;|&nbsp;
@@ -331,12 +340,17 @@
     `;
   }
 
+  function escNote(t) {
+    return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+
   async function submitSale() {
     const date = document.getElementById('s_date').value;
     const branch = document.getElementById('s_branch').value;
     const inventoryId = document.getElementById('s_item').value;
     const paymentMethod = document.getElementById('s_payment_method').value;
     const price = parseFloat(document.getElementById('s_price').value) || 0;
+    const notes = document.getElementById('s_notes').value.trim();
 
     const err = document.getElementById('saleError');
     err.style.display = 'none';
@@ -381,7 +395,9 @@
         profit,
         payment_method: paymentMethod,
         imei: item.imei1 || item.imei2 || null,
-        inventory_id: item.id
+        inventory_id: item.id,
+        // only sent when filled in, so sales still save if the notes column is not set up yet
+        ...(notes ? { notes } : {})
       });
 
       await sbPatch('inventory', item.id, {
@@ -416,6 +432,7 @@
     document.getElementById('edit_sale_price').value = sale.price_per_unit || 0;
     document.getElementById('edit_sale_capital').value = sale.capital_per_unit || 0;
     document.getElementById('edit_sale_payment').value = sale.payment_method || 'Cash';
+    document.getElementById('edit_sale_notes').value = sale.notes || '';
 
     calcEditSaleTotal();
     openModal('editSaleModal');
@@ -427,7 +444,7 @@
     const profit = price - capital;
 
     document.getElementById('editSaleSummary').innerHTML = `
-      <b>Sold Price:</b> ${peso(price)}
+      <b>Sale Price:</b> ${peso(price)}
       &nbsp;|&nbsp;
       <b>Capital:</b> ${peso(capital)}
       &nbsp;|&nbsp;
@@ -444,6 +461,8 @@
     const capital = parseFloat(document.getElementById('edit_sale_capital').value) || 0;
     const paymentMethod = document.getElementById('edit_sale_payment').value;
     const profit = price - capital;
+    const notes = document.getElementById('edit_sale_notes').value.trim();
+    const oldSale = salesCache.find(x => String(x.id) === String(id));
 
     await sbPatch('sales', id, {
       date,
@@ -452,7 +471,8 @@
       total_price: price,
       capital_per_unit: capital,
       profit,
-      payment_method: paymentMethod
+      payment_method: paymentMethod,
+      ...(notes || (oldSale && oldSale.notes) ? { notes: notes || null } : {})
     });
 
     closeModal('editSaleModal');
@@ -557,6 +577,7 @@
             <td>
               <b>${sale.item_name || 'Unnamed Item'}</b><br>
               <span style="font-size:.72rem;color:var(--muted)">${sale.item_capacity || ''}</span>
+              ${sale.notes ? `<div style="font-size:.75rem;color:var(--muted);margin-top:3px;white-space:pre-wrap;">📝 ${escNote(sale.notes)}</div>` : ''}
             </td>
 
             <td>${sale.branch || '—'}</td>
