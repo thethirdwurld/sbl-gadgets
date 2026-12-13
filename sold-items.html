@@ -33,12 +33,7 @@
 
         <div class="form-group">
           <label>Branch</label>
-          <select id="branchFilter" onchange="renderSoldItems()">
-            <option value="">All Branches</option>
-            <option>Cubao</option>
-            <option>Monumento</option>
-            <option>NS</option>
-          </select>
+          <select id="branchFilter" onchange="renderSoldItems()" data-branches="selling"><option value="">All Branches</option></select>
         </div>
 
         <div class="form-group">
@@ -133,7 +128,15 @@
     showLoading('soldTable', 10);
 
     try {
-      soldCache = await getInventory({ includeSold: true });
+      const [inv, sales] = await Promise.all([getInventory({ includeSold: true }), getSales()]);
+
+      // Sold date = the date on the sale record (latest one if a unit was sold more than once)
+      const saleDates = {};
+      sales.forEach(s => {
+        const key = String(s.inventory_id);
+        if (s.date && (!saleDates[key] || s.date > saleDates[key])) saleDates[key] = s.date;
+      });
+      soldCache = inv.map(item => ({ ...item, sold_date: saleDates[String(item.id)] || item.sold_date }));
 
       const search = document.getElementById('searchInput').value.toLowerCase().trim();
       const branch = document.getElementById('branchFilter').value;
@@ -141,6 +144,7 @@
       const toDate = document.getElementById('toDate').value;
 
       let rows = soldCache.filter(item => item.sold === true);
+      rows.sort((x, y) => String(y.sold_date || '').localeCompare(String(x.sold_date || '')));
 
       if (branch) {
         rows = rows.filter(item => item.branch === branch);
